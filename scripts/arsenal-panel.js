@@ -29,7 +29,7 @@ function lockedView(actor, arsenal) {
   }
   if (arsenal.rune) rows.push([localize("Arsenal.Rune"), game.i18n.localize(`PF2E.WeaponPropertyRune.${arsenal.rune}.Name`)]);
   if (weapon) rows.push([localize("Arsenal.IgnoreResistance"), localize(hasSpecializedArsenal(actor) ? "Arsenal.IgnoreAll" : "Arsenal.IgnorePhysical", { amount: 1 + weaponDice(weapon) })]);
-  return `<dl class="slh-arsenal__summary">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  return rows.map(([k, v]) => `<span class="slh-arsenal__label">${esc(k)}</span><span class="slh-arsenal__value">${esc(v)}</span>`).join("");
 }
 
 function editView(actor, arsenal) {
@@ -81,8 +81,11 @@ function renderArsenal(sheet, html) {
   if (tool.supported && arsenal.locked && game.user.isGM) buttons.push(`<button type="button" data-slh="unlock"><i class="fa-solid fa-lock-open"></i> ${esc(localize("Arsenal.Unlock"))}</button>`);
 
   panel.innerHTML = `
-    <header><h3>${esc(localize("Arsenal.Title"))}</h3><span>${esc(tool.feat?.name ?? "")} · ${esc(state)}</span></header>
-    <div class="slh-arsenal__body">${body}</div>
+    <header><h3>${esc(localize("Arsenal.Title"))}</h3><span>${esc(state)}</span></header>
+    <div class="slh-arsenal__tool">
+      <h4>${esc(tool.feat?.name ?? localize("Arsenal.NoTool"))}</h4>
+      <div class="slh-arsenal__body">${body}</div>
+    </div>
     ${buttons.length ? `<footer>${buttons.join("")}</footer>` : ""}`;
 
   panel.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {

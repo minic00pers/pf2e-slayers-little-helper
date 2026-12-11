@@ -23,12 +23,14 @@
 .slh-arsenal > header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; min-height: 24px; background: var(--secondary, #82705b); color: var(--text-light, #f5efe7); }
 .slh-arsenal > header h3 { margin: 0; padding: 0; border: 0; font-size: inherit; font-weight: bold; line-height: 1.2; }
 .slh-arsenal > header span { font-size: .75em; line-height: 1.2; }
-.slh-arsenal__body { display: grid; gap: 3px; padding: 4px 6px; }
-.slh-arsenal__body label { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 6px; }
-.slh-arsenal__body select { height: 22px; }
-.slh-arsenal__help { margin: 2px 0; font-size: .75em; opacity: .8; }
-.slh-arsenal__summary { display: grid; grid-template-columns: 9em 1fr; gap: 2px 6px; margin: 0; }
-.slh-arsenal__summary dt { font-weight: bold; }
-.slh-arsenal__summary dd { margin: 0; }
+.slh-arsenal__tool > h4 { margin: 0; padding: 3px 6px 2px; border-bottom: 1px solid rgba(120, 100, 70, .25); font-size: inherit; font-weight: bold; }
+/* One grid for every row, so the label column fits the longest label without wrapping. */
+.slh-arsenal__body { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 3px 10px; padding: 4px 6px; }
+.slh-arsenal__body label { display: contents; }
+.slh-arsenal__body label, .slh-arsenal__label { white-space: nowrap; }
+.slh-arsenal__label { opacity: .75; }
+.slh-arsenal__value { font-weight: normal; }
+.slh-arsenal__body select { height: 22px; width: 100%; }
+.slh-arsenal__help { grid-column: 1 / -1; margin: 2px 0; font-size: .75em; opacity: .8; }
 .slh-arsenal > footer { display: flex; justify-content: flex-end; gap: 4px; padding: 2px 6px 4px; }
 .slh-arsenal > footer button { flex: 0 0 auto; width: auto; height: 22px; min-height: 0; margin: 0; padding: 0 6px; font-size: .8em; line-height: 20px; }

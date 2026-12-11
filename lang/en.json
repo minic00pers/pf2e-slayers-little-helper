@@ -76,13 +76,14 @@
       "Chat": {
         "Reinforced": "{actor} reinforces {weapon} with the {trophy} (Bloody Fuller: {type}).",
         "Designated": "{actor} designates {weapon} as their bloodseeking blade."
-      }
+      },
+      "NoTool": "No signature tool"
     },
     "Shifting": {
       "Ranged": "ranged",
       "Melee": "melee",
-      "OneHand": "one hand",
-      "TwoHands": "two hands",
+      "OneHand": "1h",
+      "TwoHands": "2h",
       "ModularBase": "{type}",
       "ModularOther": "other modes",
       "EffectName": "Shifting Hunt: Bloody Fuller",
