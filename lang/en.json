@@ -53,8 +53,6 @@
       "Trophy": "Trophy",
       "NoTrophy": "No trophy",
       "BloodyFuller": "Bloody Fuller type",
-      "BloodyFullerAlt": "Other mode type",
-      "OtherMode": "other mode",
       "SpentThisTurn": "used this turn",
       "Rune": "Bonus rune",
       "IgnoreResistance": "Quarry resistance",
@@ -79,6 +77,16 @@
         "Reinforced": "{actor} reinforces {weapon} with the {trophy} (Bloody Fuller: {type}).",
         "Designated": "{actor} designates {weapon} as their bloodseeking blade."
       }
+    },
+    "Shifting": {
+      "Ranged": "ranged",
+      "Melee": "melee",
+      "OneHand": "one hand",
+      "TwoHands": "two hands",
+      "ModularBase": "{type}",
+      "ModularOther": "other modes",
+      "EffectName": "Shifting Hunt: Bloody Fuller",
+      "EffectDescription": "Managed by Slayer's Little Helper. Switches Bloody Fuller's damage type when your bloodseeking blade is in its {alt} configuration instead of {primary}."
     }
   }
 }

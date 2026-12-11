@@ -1,5 +1,6 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { getTrophyData, getTrophies } from "./trophies.js";
+import { canShift, syncShiftingHunt } from "./shifting-hunt.js";
 
 /** Tag the playtest-data rules use to find the Bloodseeking Blade weapon. */
 export const BLADE_TAG = "bloodseeking-blade";
@@ -116,6 +117,8 @@ export async function reinforce(actor, { weaponId, trophyId, damageType, damageT
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
 
   await setToggle(actor, FULLER_OPTION, !!trophy, trophy ? damageType : undefined);
+  if (!canShift(actor, weapon)) damageTypeAlt = null;
+  await syncShiftingHunt(actor, { weapon, damageType: trophy ? damageType : null, damageTypeAlt: trophy ? damageTypeAlt : null });
   if (hasSpecializedArsenal(actor) && rune) await setToggle(actor, RUNE_OPTION, true, rune);
 
   await setArsenal(actor, {

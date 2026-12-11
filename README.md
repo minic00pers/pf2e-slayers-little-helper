@@ -12,10 +12,10 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 - **Claim Trophy**: posting the action opens a dialog. It checks that you are out of combat and targeting your dead quarry (a world setting allows any dead creature), then pre-fills the trophy's traits, damage types and traditions from the creature. The trophy goes into an auto-created Trophy Case, with a warning and an optional discard when the case holds 5 unused trophies.
 - **Arsenal** inventory section for Slayers: choose the Bloodseeking Blade weapon, attach a trophy and pick the Bloody Fuller damage type (plus the 7th-level bonus rune). Reinforce Arsenal locks the choices until the next Rest for the Night or Claim Trophy. The GM can unlock it.
 - **Bloody Fuller**: the extra damage applies to the first Strike with the blade each turn in combat.
+- **Shifting Hunt**: with the feat and a combination, modular or two-hand blade, pick a second Bloody Fuller damage type for the other configuration (melee use, a non-default modular type, or two hands). It switches automatically when you Strike.
 - **Quarry resistance**: damage from the blade against your quarry ignores 1 + weapon damage dice of physical resistance (any resistance at 7th level).
 
 ## Planned
-- Shifting Hunt (a damage type per weapon configuration)
 - Chymist's Vials, Consecrated Panoply and Warded Mail signature tools
 
 ## Installation
