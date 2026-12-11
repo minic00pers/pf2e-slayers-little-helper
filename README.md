@@ -1,0 +1,26 @@
+# PF2e Slayer's Little Helper
+
+A Foundry VTT module that adds automations for the **Slayer** class from the Pathfinder 2e *Risks & Rewards* playtest.
+
+## Requirements
+- Foundry VTT v13+ (tested on v14)
+- Pathfinder 2e system (tested on 8.7.2)
+- [pf2e-playtest-data](https://foundryvtt.com/) (provides the Slayer class)
+- libWrapper
+
+## Features
+- **Claim Trophy**: posting the action opens a dialog. It checks that you are out of combat and targeting your dead quarry (a world setting allows any dead creature), then pre-fills the trophy's traits, damage types and traditions from the creature. The trophy goes into an auto-created Trophy Case, with a warning and an optional discard when the case holds 5 unused trophies.
+- **Arsenal** inventory section for Slayers: choose the Bloodseeking Blade weapon, attach a trophy and pick the Bloody Fuller damage type (plus the 7th-level bonus rune). Reinforce Arsenal locks the choices until the next Rest for the Night or Claim Trophy. The GM can unlock it.
+- **Bloody Fuller**: the extra damage applies to the first Strike with the blade each turn in combat.
+- **Quarry resistance**: damage from the blade against your quarry ignores 1 + weapon damage dice of physical resistance (any resistance at 7th level).
+
+## Planned
+- Shifting Hunt (a damage type per weapon configuration)
+- Chymist's Vials, Consecrated Panoply and Warded Mail signature tools
+
+## Installation
+Manifest URL (once a release is published):
+
+```
+https://github.com/minic00pers/pf2e-slayers-little-helper/releases/latest/download/module.json
+```

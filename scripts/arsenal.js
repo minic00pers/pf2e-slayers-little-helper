@@ -1,0 +1,147 @@
+import { MODULE_ID, localize } from "./constants.js";
+import { getTrophyData, getTrophies } from "./trophies.js";
+
+/** Tag the playtest-data rules use to find the Bloodseeking Blade weapon. */
+export const BLADE_TAG = "bloodseeking-blade";
+export const FULLER_OPTION = "bloody-fuller-reinforced";
+export const RUNE_OPTION = "bloodseeking-blade-specialized-arsenal";
+export const RUNES = ["fearsome", "returning", "shifting"];
+
+const DEFAULT_ARSENAL = {
+  weaponId: null,
+  trophyId: null,
+  damageType: null,
+  damageTypeAlt: null,
+  rune: null,
+  locked: false,
+  fullerSpent: null,
+};
+
+export function getArsenal(actor) {
+  return { ...DEFAULT_ARSENAL, ...(actor.getFlag(MODULE_ID, "arsenal") ?? {}) };
+}
+
+export async function setArsenal(actor, changes) {
+  return actor.setFlag(MODULE_ID, "arsenal", { ...getArsenal(actor), ...changes });
+}
+
+export const bladeFeat = (actor) => actor.itemTypes.feat.find((f) => f.slug === "bloodseeking-blade") ?? null;
+export const hasFeat = (actor, slug) => actor.itemTypes.feat.some((f) => f.slug === slug);
+export const hasSpecializedArsenal = (actor) => hasFeat(actor, "specialized-arsenal");
+
+/** The signature tool chosen through Slayer's Arsenal (only Bloodseeking Blade is automated so far). */
+export function signatureTool(actor) {
+  const arsenal = actor.itemTypes.feat.find((f) => f.slug === "slayers-arsenal");
+  const uuid = arsenal?.flags.pf2e?.rulesSelections?.signatureTool;
+  const feat = actor.itemTypes.feat.find((f) => f._stats?.compendiumSource === uuid || f.sourceId === uuid);
+  return { feat: feat ?? null, supported: feat?.slug === "bloodseeking-blade" };
+}
+
+/** The weapon currently carrying the Bloodseeking Blade tag. */
+export function currentBlade(actor) {
+  return actor.itemTypes.weapon.find((w) => w.system.traits.otherTags?.includes(BLADE_TAG)) ?? null;
+}
+
+/** Simple or martial weapons, or advanced ones with Peculiar Weaponry. Consumables don't count. */
+export function eligibleWeapons(actor) {
+  const advanced = hasFeat(actor, "peculiar-weaponry");
+  return actor.itemTypes.weapon.filter((w) => {
+    if (w.system.traits.value.includes("consumable") || w.system.traits.value.includes("bomb")) return false;
+    if (["simple", "martial"].includes(w.category)) return true;
+    return advanced && w.category === "advanced";
+  });
+}
+
+/** Trophies the Slayer can attach: unused ones plus whatever is attached to the blade now. */
+export function attachableTrophies(actor) {
+  const arsenal = getArsenal(actor);
+  return getTrophies(actor).filter((t) => {
+    const data = getTrophyData(t);
+    return !data.attachedTo || t.id === arsenal.trophyId;
+  });
+}
+
+/** Weapon damage dice including striking runes. */
+export function weaponDice(weapon) {
+  return (weapon.system.damage?.dice ?? 1) + (weapon.system.runes?.striking ?? 0);
+}
+
+/**
+ * Moves the playtest-data Bloodseeking Blade designation to another weapon. The playtest rules tag
+ * whichever item the feat's "bloodseekingBlade" grant points at, so re-pointing it moves every effect.
+ */
+async function designateWeapon(actor, weapon) {
+  const feat = bladeFeat(actor);
+  if (!feat || !weapon) return;
+  if (feat.flags.pf2e?.itemGrants?.bloodseekingBlade?.id !== weapon.id) {
+    await feat.update({ "flags.pf2e.itemGrants.bloodseekingBlade.id": weapon.id });
+    await actor.update({ "flags.pf2e.trackedItems.bloodseekingBlade": weapon.id });
+  }
+  // The original grant also wrote the tag into the weapon's stored data, so move it there too.
+  const updates = [];
+  for (const w of actor.itemTypes.weapon) {
+    const tags = w._source.system.traits.otherTags ?? [];
+    const has = tags.includes(BLADE_TAG);
+    if (w.id === weapon.id && !has) updates.push({ _id: w.id, "system.traits.otherTags": [...tags, BLADE_TAG] });
+    if (w.id !== weapon.id && has) updates.push({ _id: w.id, "system.traits.otherTags": tags.filter((t) => t !== BLADE_TAG) });
+  }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+}
+
+async function setToggle(actor, option, value, suboption) {
+  const feat = bladeFeat(actor);
+  if (!feat) return;
+  await actor.toggleRollOption("all", option, feat.id, value, suboption ?? null);
+}
+
+/** Reinforce Arsenal: designate the weapon, attach the trophy, set Bloody Fuller's type, then lock. */
+export async function reinforce(actor, { weaponId, trophyId, damageType, damageTypeAlt = null, rune = null }) {
+  const weapon = actor.items.get(weaponId);
+  if (!weapon || !eligibleWeapons(actor).includes(weapon)) throw new Error(localize("Arsenal.Error.Weapon"));
+  const trophy = trophyId ? actor.items.get(trophyId) : null;
+  if (trophy) {
+    const types = getTrophyData(trophy).damageTypes;
+    if (!types.includes(damageType)) throw new Error(localize("Arsenal.Error.DamageType"));
+    if (damageTypeAlt && !types.includes(damageTypeAlt)) throw new Error(localize("Arsenal.Error.DamageType"));
+  }
+
+  const arsenal = getArsenal(actor);
+  await designateWeapon(actor, weapon);
+
+  // Return the previous trophy to the case, then attach the new one.
+  const updates = [];
+  if (arsenal.trophyId && arsenal.trophyId !== trophyId && actor.items.has(arsenal.trophyId))
+    updates.push({ _id: arsenal.trophyId, [`flags.${MODULE_ID}.trophy.attachedTo`]: null });
+  if (trophy) updates.push({ _id: trophy.id, [`flags.${MODULE_ID}.trophy.attachedTo`]: BLADE_TAG });
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+
+  await setToggle(actor, FULLER_OPTION, !!trophy, trophy ? damageType : undefined);
+  if (hasSpecializedArsenal(actor) && rune) await setToggle(actor, RUNE_OPTION, true, rune);
+
+  await setArsenal(actor, {
+    weaponId: weapon.id,
+    trophyId: trophy?.id ?? null,
+    damageType: trophy ? damageType : null,
+    damageTypeAlt: trophy ? damageTypeAlt : null,
+    rune: hasSpecializedArsenal(actor) ? rune : null,
+    locked: true,
+    fullerSpent: null,
+  });
+
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<p>${localize(trophy ? "Arsenal.Chat.Reinforced" : "Arsenal.Chat.Designated", {
+      actor: actor.name,
+      weapon: weapon.name,
+      trophy: trophy?.name ?? "",
+      type: game.i18n.localize(CONFIG.PF2E.damageTypes[damageType] ?? damageType ?? ""),
+    })}</p>`,
+  });
+}
+
+export async function unlock(actor, reason) {
+  const arsenal = getArsenal(actor);
+  if (!arsenal.locked) return;
+  await setArsenal(actor, { locked: false });
+  if (reason) ui.notifications.info(localize(`Arsenal.Unlocked.${reason}`, { name: actor.name }));
+}

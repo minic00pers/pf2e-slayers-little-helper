@@ -1,0 +1,84 @@
+{
+  "PF2E_SLH": {
+    "WrongSystem": "PF2e Slayer's Little Helper requires the Pathfinder 2e system.",
+    "Settings": {
+      "ClaimAnyCreature": {
+        "Name": "Claim trophies from any creature",
+        "Hint": "Allow Claim Trophy on any dead creature, not only the Slayer's marked quarry."
+      },
+      "InterceptClaimAction": {
+        "Name": "Open the claim dialog from the Claim Trophy action",
+        "Hint": "When you post the Claim Trophy action to chat, open the trophy dialog automatically."
+      }
+    },
+    "TrophyCase": {
+      "Name": "Trophy Case",
+      "Description": "A personal trophy case that holds up to 5 unused trophies."
+    },
+    "Trophy": {
+      "Name": "{name} Trophy",
+      "ClaimedFrom": "A trophy claimed from {name}."
+    },
+    "Claim": {
+      "Title": "Claim Trophy",
+      "Prompt": "Claim a trophy from",
+      "NamePlaceholder": "Trophy name",
+      "Traits": "Traits",
+      "NoTraits": "No traits",
+      "AddTrait": "Add trait…",
+      "DamageTypes": "Damage Types",
+      "DamageHint": "dashed = suggested from the creature",
+      "Traditions": "Traditions",
+      "CaseFull": "Your trophy case already holds {count} of {max} unused trophies. You can discard one.",
+      "KeepAll": "Keep all trophies",
+      "Discard": "Discard {name}",
+      "Button": "Claim",
+      "Success": "Claimed {name}.",
+      "CaseOverfull": "You now carry {count} unused trophies; a trophy case holds {max}.",
+      "Chat": "{slayer} claims the {trophy} from {foe}.",
+      "Error": {
+        "NoActor": "Select your Slayer's token or assign a character first.",
+        "NotSlayer": "Only a Slayer can Claim a Trophy.",
+        "NotOwner": "You don't own this Slayer.",
+        "InCombat": "You can't Claim a Trophy during an encounter.",
+        "OneTarget": "Target exactly one defeated creature.",
+        "NotDead": "{name} isn't dead yet.",
+        "NotQuarry": "{name} wasn't your quarry when it died.",
+        "AlreadyClaimed": "You already claimed a trophy from {name}."
+      }
+    },
+    "Arsenal": {
+      "Title": "Arsenal",
+      "Weapon": "Signature weapon",
+      "Trophy": "Trophy",
+      "NoTrophy": "No trophy",
+      "BloodyFuller": "Bloody Fuller type",
+      "BloodyFullerAlt": "Other mode type",
+      "OtherMode": "other mode",
+      "SpentThisTurn": "used this turn",
+      "Rune": "Bonus rune",
+      "IgnoreResistance": "Quarry resistance",
+      "IgnorePhysical": "ignore {amount} physical",
+      "IgnoreAll": "ignore {amount} of any type",
+      "Help": "Choices lock when you reinforce. They unlock at your next daily preparations or after you Claim a Trophy.",
+      "Reinforce": "Reinforce Arsenal",
+      "Unlock": "Unlock (GM)",
+      "Locked": "Locked until daily preparations",
+      "Unsupported": "{tool} isn't automated yet.",
+      "Unlocked": {
+        "Label": "Ready to reinforce",
+        "Rest": "{name} can Reinforce their Arsenal again.",
+        "Claim": "{name} can reinforce their arsenal with the new trophy.",
+        "GM": "The GM unlocked {name}'s Arsenal."
+      },
+      "Error": {
+        "Weapon": "Pick a simple or martial weapon (or an advanced one with Peculiar Weaponry).",
+        "DamageType": "Pick a damage type the trophy has."
+      },
+      "Chat": {
+        "Reinforced": "{actor} reinforces {weapon} with the {trophy} (Bloody Fuller: {type}).",
+        "Designated": "{actor} designates {weapon} as their bloodseeking blade."
+      }
+    }
+  }
+}

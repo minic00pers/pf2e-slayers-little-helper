@@ -1,0 +1,127 @@
+import { MODULE_ID, localize } from "./constants.js";
+import { isSlayer } from "./claim-trophy.js";
+import { getTrophyData } from "./trophies.js";
+import {
+  RUNES, attachableTrophies, eligibleWeapons, getArsenal, hasFeat, hasSpecializedArsenal, reinforce,
+  signatureTool, unlock, weaponDice,
+} from "./arsenal.js";
+
+const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
+const dmgLabel = (t) => game.i18n.localize(CONFIG.PF2E.damageTypes[t] ?? t);
+const option = (value, label, selected) =>
+  `<option value="${esc(value)}" ${selected ? "selected" : ""}>${esc(label)}</option>`;
+
+function hasModes(weapon) {
+  const traits = weapon?.system.traits.value ?? [];
+  return traits.some((t) => t === "combination" || t.startsWith("modular") || t.startsWith("two-hand"));
+}
+
+function lockedView(actor, arsenal) {
+  const weapon = actor.items.get(arsenal.weaponId);
+  const trophy = actor.items.get(arsenal.trophyId);
+  const rows = [
+    [localize("Arsenal.Weapon"), weapon?.name ?? "—"],
+    [localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")],
+  ];
+  if (trophy) {
+    let damage = dmgLabel(arsenal.damageType);
+    if (arsenal.damageTypeAlt) damage += ` / ${dmgLabel(arsenal.damageTypeAlt)} (${localize("Arsenal.OtherMode")})`;
+    rows.push([localize("Arsenal.BloodyFuller"), `${damage}${arsenal.fullerSpent ? ` · ${localize("Arsenal.SpentThisTurn")}` : ""}`]);
+  }
+  if (arsenal.rune) rows.push([localize("Arsenal.Rune"), game.i18n.localize(`PF2E.WeaponPropertyRune.${arsenal.rune}.Name`)]);
+  if (weapon) rows.push([localize("Arsenal.IgnoreResistance"), localize(hasSpecializedArsenal(actor) ? "Arsenal.IgnoreAll" : "Arsenal.IgnorePhysical", { amount: 1 + weaponDice(weapon) })]);
+  return `<dl class="slh-arsenal__summary">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+
+function editView(actor, arsenal) {
+  const weapons = eligibleWeapons(actor);
+  const trophies = attachableTrophies(actor);
+  const selectedWeapon = actor.items.get(arsenal.weaponId) ?? weapons.find((w) => w.system.traits.otherTags?.includes("bloodseeking-blade")) ?? weapons[0];
+  const selectedTrophy = actor.items.get(arsenal.trophyId) ?? null;
+  const trophyTypes = selectedTrophy ? getTrophyData(selectedTrophy).damageTypes : [];
+  const shifting = hasFeat(actor, "shifting-hunt") && hasModes(selectedWeapon);
+
+  const typeSelect = (name, current) =>
+    `<select name="${name}" ${selectedTrophy ? "" : "disabled"}>${trophyTypes.map((t) => option(t, dmgLabel(t), t === current)).join("")}</select>`;
+
+  return `
+    <label>${esc(localize("Arsenal.Weapon"))}
+      <select name="weaponId">${weapons.map((w) => option(w.id, w.name, w.id === selectedWeapon?.id)).join("")}</select></label>
+    <label>${esc(localize("Arsenal.Trophy"))}
+      <select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !selectedTrophy)}${trophies.map((t) => option(t.id, t.name, t.id === selectedTrophy?.id)).join("")}</select></label>
+    <label>${esc(localize("Arsenal.BloodyFuller"))} ${typeSelect("damageType", arsenal.damageType)}</label>
+    ${shifting ? `<label>${esc(localize("Arsenal.BloodyFullerAlt"))} ${typeSelect("damageTypeAlt", arsenal.damageTypeAlt)}</label>` : ""}
+    ${hasSpecializedArsenal(actor) ? `<label>${esc(localize("Arsenal.Rune"))}
+      <select name="rune">${RUNES.map((r) => option(r, game.i18n.localize(`PF2E.WeaponPropertyRune.${r}.Name`), r === arsenal.rune)).join("")}</select></label>` : ""}
+    <p class="slh-arsenal__help">${esc(localize("Arsenal.Help"))}</p>`;
+}
+
+function renderArsenal(sheet, html) {
+  const actor = sheet.actor;
+  if (!isSlayer(actor)) return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const inventory = root?.querySelector("section[data-inventory]");
+  if (!inventory) return;
+  inventory.querySelector(".slh-arsenal")?.remove();
+
+  const tool = signatureTool(actor);
+  const arsenal = getArsenal(actor);
+  const editable = actor.isOwner && sheet.isEditable;
+  const panel = document.createElement("section");
+  panel.className = "slh-arsenal";
+  const state = arsenal.locked ? localize("Arsenal.Locked") : localize("Arsenal.Unlocked.Label");
+
+  let body;
+  if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.feat?.name ?? "?" }))}</p>`;
+  else if (arsenal.locked || !editable) body = lockedView(actor, arsenal);
+  else body = editView(actor, arsenal);
+
+  const buttons = [];
+  if (tool.supported && editable && !arsenal.locked) buttons.push(`<button type="button" data-slh="reinforce"><i class="fa-solid fa-hammer"></i> ${esc(localize("Arsenal.Reinforce"))}</button>`);
+  if (tool.supported && arsenal.locked && game.user.isGM) buttons.push(`<button type="button" data-slh="unlock"><i class="fa-solid fa-lock-open"></i> ${esc(localize("Arsenal.Unlock"))}</button>`);
+
+  panel.innerHTML = `
+    <header><h3>${esc(localize("Arsenal.Title"))}</h3><span>${esc(tool.feat?.name ?? "")} · ${esc(state)}</span></header>
+    <div class="slh-arsenal__body">${body}</div>
+    ${buttons.length ? `<footer>${buttons.join("")}</footer>` : ""}`;
+
+  panel.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
+    // Re-render the damage-type choices from the newly picked trophy.
+    const trophy = actor.items.get(ev.currentTarget.value);
+    const types = trophy ? getTrophyData(trophy).damageTypes : [];
+    for (const select of panel.querySelectorAll("[name=damageType], [name=damageTypeAlt]")) {
+      select.innerHTML = types.map((t) => option(t, dmgLabel(t), false)).join("");
+      select.disabled = !trophy;
+    }
+  });
+  panel.querySelector("[name=weaponId]")?.addEventListener("change", async (ev) => {
+    await actor.setFlag(MODULE_ID, "arsenal", { ...getArsenal(actor), weaponId: ev.currentTarget.value });
+  });
+  panel.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
+    ev.currentTarget.disabled = true;
+    const value = (n) => panel.querySelector(`[name=${n}]`)?.value || null;
+    try {
+      await reinforce(actor, {
+        weaponId: value("weaponId"),
+        trophyId: value("trophyId"),
+        damageType: value("damageType"),
+        damageTypeAlt: value("damageTypeAlt"),
+        rune: value("rune"),
+      });
+    } catch (error) {
+      ui.notifications.error(error.message);
+      ev.currentTarget.disabled = false;
+    }
+  });
+  panel.querySelector("[data-slh=unlock]")?.addEventListener("click", () => unlock(actor, "GM"));
+
+  inventory.prepend(panel);
+}
+
+export function registerArsenalPanel() {
+  Hooks.on("renderActorSheet", renderArsenal);
+  Hooks.on("pf2e.restForTheNight", (actor) => {
+    if (isSlayer(actor) && actor.isOwner) unlock(actor, "Rest");
+  });
+  Hooks.on(`${MODULE_ID}.trophyClaimed`, ({ slayer }) => unlock(slayer, "Claim"));
+}

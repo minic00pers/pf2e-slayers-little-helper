@@ -1,0 +1,57 @@
+import { MODULE_ID, localize } from "./constants.js";
+import { claimTrophy, isSlayer, validateClaim } from "./claim-trophy.js";
+import { deriveTrophyDefaults } from "./trophy-data.js";
+import { getTrophies, getUnusedTrophies } from "./trophies.js";
+import { registerArsenalPanel } from "./arsenal-panel.js";
+import { registerBloodseeking } from "./bloodseeking.js";
+import { getArsenal, reinforce, unlock } from "./arsenal.js";
+
+registerArsenalPanel();
+registerBloodseeking();
+
+Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "claimAnyCreature", {
+    name: "PF2E_SLH.Settings.ClaimAnyCreature.Name",
+    hint: "PF2E_SLH.Settings.ClaimAnyCreature.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+  });
+  game.settings.register(MODULE_ID, "interceptClaimAction", {
+    name: "PF2E_SLH.Settings.InterceptClaimAction.Name",
+    hint: "PF2E_SLH.Settings.InterceptClaimAction.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+  });
+});
+
+Hooks.once("ready", () => {
+  if (game.system.id !== "pf2e") {
+    ui.notifications.warn(localize("WrongSystem"));
+    return;
+  }
+  game.modules.get(MODULE_ID).api = {
+    claimTrophy,
+    validateClaim,
+    deriveTrophyDefaults,
+    getTrophies,
+    getUnusedTrophies,
+    getArsenal,
+    reinforce,
+    unlock,
+  };
+});
+
+/** Posting the Claim Trophy action to chat opens the claim dialog for the user who posted it. */
+Hooks.on("createChatMessage", (message) => {
+  if (message.author?.id !== game.user.id) return;
+  if (!game.settings.get(MODULE_ID, "interceptClaimAction")) return;
+  const item = message.item;
+  if (item?.slug !== "claim-trophy") return;
+  const actor = item.actor ?? message.actor;
+  if (!isSlayer(actor)) return;
+  claimTrophy(actor);
+});

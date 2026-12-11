@@ -1,0 +1,59 @@
+<div class="slh-claim">
+  <header class="slh-claim__header">
+    <img src="{{foe.img}}" alt="" class="slh-claim__portrait">
+    <div>
+      <p class="slh-claim__prompt">{{localize "PF2E_SLH.Claim.Prompt"}} <strong>{{foe.name}}</strong></p>
+      <input type="text" name="trophyName" value="{{trophyName}}" placeholder="{{localize 'PF2E_SLH.Claim.NamePlaceholder'}}">
+    </div>
+  </header>
+
+  <section class="slh-claim__group">
+    <h3>{{localize "PF2E_SLH.Claim.Traits"}}</h3>
+    <div class="slh-chips">
+      {{#each traits}}
+      <button type="button" class="slh-chip {{#if selected}}active{{/if}}" data-action="toggle" data-group="{{group}}" data-value="{{value}}">{{label}}</button>
+      {{else}}
+      <span class="slh-empty">{{localize "PF2E_SLH.Claim.NoTraits"}}</span>
+      {{/each}}
+      <select name="addTrait" class="slh-add">
+        <option value="">{{localize "PF2E_SLH.Claim.AddTrait"}}</option>
+        {{#each addableTraits}}<option value="{{value}}">{{label}}</option>{{/each}}
+      </select>
+    </div>
+  </section>
+
+  <section class="slh-claim__group">
+    <h3>{{localize "PF2E_SLH.Claim.DamageTypes"}} <span class="slh-hint">{{localize "PF2E_SLH.Claim.DamageHint"}}</span></h3>
+    <div class="slh-chips">
+      {{#each damageTypes}}
+      <button type="button" class="slh-chip {{#if selected}}active{{/if}} {{#if suggested}}suggested{{/if}}" data-action="toggle" data-group="{{group}}" data-value="{{value}}">{{label}}</button>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="slh-claim__group">
+    <h3>{{localize "PF2E_SLH.Claim.Traditions"}}</h3>
+    <div class="slh-chips">
+      {{#each traditions}}
+      <button type="button" class="slh-chip {{#if selected}}active{{/if}}" data-action="toggle" data-group="{{group}}" data-value="{{value}}">{{label}}</button>
+      {{/each}}
+    </div>
+  </section>
+
+  {{#if caseFull}}
+  <section class="slh-claim__full">
+    <p><i class="fa-solid fa-triangle-exclamation"></i> {{localize "PF2E_SLH.Claim.CaseFull" count=unusedCount max=max}}</p>
+    <select name="discard">
+      <option value="">{{localize "PF2E_SLH.Claim.KeepAll"}}</option>
+      {{#each discardOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{localize "PF2E_SLH.Claim.Discard" name=name}}</option>{{/each}}
+    </select>
+  </section>
+  {{/if}}
+
+  <footer class="slh-claim__footer">
+    <button type="button" class="slh-primary" data-action="claim" {{#unless canClaim}}disabled{{/unless}}>
+      <i class="fa-solid fa-hand-holding"></i> {{localize "PF2E_SLH.Claim.Button"}}
+    </button>
+    <button type="button" data-action="cancel"><i class="fa-solid fa-xmark"></i> {{localize "Cancel"}}</button>
+  </footer>
+</div>
