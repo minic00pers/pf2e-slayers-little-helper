@@ -9,6 +9,10 @@
       "InterceptClaimAction": {
         "Name": "Open the claim dialog from the Claim Trophy action",
         "Hint": "When you post the Claim Trophy action to chat, open the trophy dialog automatically."
+      },
+      "TrophyAllSenses": {
+        "Name": "Trophies capture all special senses (homebrew)",
+        "Hint": "Claim Trophy offers every special sense the creature has, such as scent or echolocation. By the playtest rules, only vision senses count (for Chymist's Eye)."
       }
     },
     "TrophyCase": {
@@ -45,7 +49,12 @@
         "NotDead": "{name} isn't dead yet.",
         "NotQuarry": "{name} wasn't your quarry when it died.",
         "AlreadyClaimed": "You already claimed a trophy from {name}."
-      }
+      },
+      "Senses": "Senses",
+      "SensesHint": "vision senses, for Chymist's Eye",
+      "SensesHintAll": "all special senses (homebrew)",
+      "NoSenses": "No vision senses",
+      "AddSense": "Add sense… (Enter)"
     },
     "Arsenal": {
       "Title": "Arsenal",

@@ -44,12 +44,14 @@ export function trophyDescription(data) {
   const traits = data.traits.map((t) => label(CONFIG.PF2E.creatureTraits, t)).join(", ");
   const damage = data.damageTypes.map((t) => label(CONFIG.PF2E.damageTypes, t)).join(", ");
   const traditions = data.traditions.map((t) => label(CONFIG.PF2E.magicTraditions, t)).join(", ");
+  const senses = (data.senses ?? []).map((s) => (s.range ? `${s.label} ${s.range} ft` : s.label)).join(", ");
   return [
     `<p>${localize("Trophy.ClaimedFrom", { name: data.sourceName })}</p>`,
     "<ul>",
     `<li><strong>${localize("Claim.Traits")}:</strong> ${traits || "—"}</li>`,
     `<li><strong>${localize("Claim.DamageTypes")}:</strong> ${damage || "—"}</li>`,
     `<li><strong>${localize("Claim.Traditions")}:</strong> ${traditions || "—"}</li>`,
+    `<li><strong>${localize("Claim.Senses")}:</strong> ${foundry.utils.escapeHTML(senses) || "—"}</li>`,
     "</ul>",
   ].join("");
 }
@@ -59,7 +61,7 @@ export function trophyDescription(data) {
  * @param {object} params
  * @param {Actor} params.slayer
  * @param {TokenDocument} params.foeToken
- * @param {{traits: string[], damageTypes: string[], traditions: string[]}} params.choices
+ * @param {{traits: string[], damageTypes: string[], traditions: string[], senses: object[]}} params.choices
  * @param {string|null} params.discardId  trophy to delete, if the player chose to discard one
  */
 export async function createTrophy({ slayer, foeToken, choices, discardId = null }) {

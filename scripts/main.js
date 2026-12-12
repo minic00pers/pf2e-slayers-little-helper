@@ -18,6 +18,14 @@ Hooks.once("init", () => {
     type: Boolean,
     default: false,
   });
+  game.settings.register(MODULE_ID, "trophyAllSenses", {
+    name: "PF2E_SLH.Settings.TrophyAllSenses.Name",
+    hint: "PF2E_SLH.Settings.TrophyAllSenses.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+  });
   game.settings.register(MODULE_ID, "interceptClaimAction", {
     name: "PF2E_SLH.Settings.InterceptClaimAction.Name",
     hint: "PF2E_SLH.Settings.InterceptClaimAction.Hint",

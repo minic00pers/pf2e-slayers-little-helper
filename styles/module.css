@@ -12,6 +12,7 @@
 .slh-chip.suggested { opacity: 0.8; border-style: dashed; }
 .slh-chip.active { opacity: 1; border-style: solid; border-color: var(--color-warm-2, #c9593f); background: rgba(201, 89, 63, 0.25); }
 .slh-add { width: auto; flex: 0 0 auto; height: 1.7rem; }
+input.slh-add { width: 11em; }
 .slh-empty { opacity: 0.6; font-style: italic; }
 .slh-claim__full { border-left: 3px solid var(--color-level-warning, #ee9b3a); padding: 0.4rem 0.65rem; background: rgba(238, 155, 58, 0.1); border-radius: 4px; }
 .slh-claim__full p { margin: 0 0 0.35rem; }

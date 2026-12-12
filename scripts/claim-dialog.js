@@ -20,6 +20,10 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
       traditions: new Set(defaults.traditions),
     };
     this.defaultDamageTypes = new Set(defaults.damageTypes);
+    // Rules as written, only vision senses count; the homebrew setting allows any special sense.
+    const allSenses = game.settings.get(MODULE_ID, "trophyAllSenses");
+    this.senseOptions = defaults.senses.filter((s) => allSenses || s.vision);
+    this.selected.senses = new Set(this.senseOptions.map((s) => s.key));
     this.trophyName = localize("Trophy.Name", { name: foeToken.name });
     this.discardId = "";
   }
@@ -74,6 +78,13 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
       addableTraits,
       damageTypes,
       traditions: TRADITIONS.map((t) => chip("traditions", t, CONFIG.PF2E.magicTraditions)),
+      senses: this.senseOptions.map((sense) => ({
+        group: "senses",
+        value: sense.key,
+        label: sense.range ? `${sense.label} ${sense.range} ft` : sense.label,
+        selected: this.selected.senses.has(sense.key),
+      })),
+      allSenses: game.settings.get(MODULE_ID, "trophyAllSenses"),
       caseFull,
       unusedCount: unused.length,
       max: MAX_UNUSED_TROPHIES,
@@ -96,6 +107,17 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
       this.selected.traits.add(value);
       this.render();
     });
+    html.querySelector("[name=addSense]")?.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      const text = ev.currentTarget.value.trim();
+      if (!text) return;
+      const key = `custom:${text.toLowerCase()}`;
+      if (!this.senseOptions.some((s) => s.key === key))
+        this.senseOptions.push({ key, label: text, acuity: null, range: null, custom: true, vision: true });
+      this.selected.senses.add(key);
+      this.render();
+    });
     html.querySelector("[name=discard]")?.addEventListener("change", (ev) => {
       this.discardId = ev.currentTarget.value;
     });
@@ -113,6 +135,7 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
     if (!this.canClaim) return;
     target.disabled = true;
     const choices = Object.fromEntries(GROUPS.map((g) => [g, [...this.selected[g]]]));
+    choices.senses = this.senseOptions.filter((s) => this.selected.senses.has(s.key));
     const willBeUnused = getUnusedTrophies(this.slayer).length + 1 - (this.discardId ? 1 : 0);
     const trophy = await createTrophy({
       slayer: this.slayer,

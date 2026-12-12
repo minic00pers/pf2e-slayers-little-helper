@@ -40,6 +40,18 @@
     </div>
   </section>
 
+  <section class="slh-claim__group">
+    <h3>{{localize "PF2E_SLH.Claim.Senses"}} <span class="slh-hint">{{#if allSenses}}{{localize "PF2E_SLH.Claim.SensesHintAll"}}{{else}}{{localize "PF2E_SLH.Claim.SensesHint"}}{{/if}}</span></h3>
+    <div class="slh-chips">
+      {{#each senses}}
+      <button type="button" class="slh-chip {{#if selected}}active{{/if}}" data-action="toggle" data-group="{{group}}" data-value="{{value}}">{{label}}</button>
+      {{else}}
+      <span class="slh-empty">{{localize "PF2E_SLH.Claim.NoSenses"}}</span>
+      {{/each}}
+      <input type="text" name="addSense" class="slh-add" placeholder="{{localize 'PF2E_SLH.Claim.AddSense'}}">
+    </div>
+  </section>
+
   {{#if caseFull}}
   <section class="slh-claim__full">
     <p><i class="fa-solid fa-triangle-exclamation"></i> {{localize "PF2E_SLH.Claim.CaseFull" count=unusedCount max=max}}</p>

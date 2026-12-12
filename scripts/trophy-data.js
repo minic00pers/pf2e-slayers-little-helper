@@ -61,10 +61,42 @@ export function defaultTraditions(actor) {
   return found.size ? [...found] : ["occult"];
 }
 
+/** PF2e sense types that are vision abilities (Chymist's Eye grants one of these, rules as written). */
+export const VISION_SENSES = new Set(["darkvision", "greater-darkvision", "low-light-vision", "infrared-vision", "see-invisibility", "truesight"]);
+const VISION_WORDS = /sight|vision|see\b|seeing/i;
+
+/**
+ * Every special sense the creature has, flagged by whether it's a vision ability. Structured senses
+ * come from system.perception.senses; free-text ones (such as a cloud giant's "cloudsight") come
+ * from the perception details line and are flagged as vision if their name says so.
+ */
+export function creatureSenses(actor) {
+  const perception = actor.system.perception ?? {};
+  const senses = (perception.senses ?? []).map((sense) => ({
+    key: sense.type,
+    label: game.i18n.localize(CONFIG.PF2E.senses[sense.type] ?? sense.label ?? sense.type),
+    acuity: sense.acuity ?? null,
+    range: Number.isFinite(sense.range) ? sense.range : null,
+    custom: false,
+    vision: VISION_SENSES.has(sense.type),
+  }));
+  const details = (perception.details ?? "").replace(/<[^>]+>/g, " ");
+  for (const raw of details.split(/[;,]/)) {
+    const text = raw.replace(/\(.*?\)/g, "").replace(/\d+\s*(feet|ft\.?)/gi, "").trim();
+    if (!text || text.length > 40) continue;
+    const key = `custom:${text.toLowerCase()}`;
+    if (senses.some((s) => s.key === key)) continue;
+    const label = text.charAt(0).toUpperCase() + text.slice(1);
+    senses.push({ key, label, acuity: null, range: null, custom: true, vision: VISION_WORDS.test(text) });
+  }
+  return senses;
+}
+
 export function deriveTrophyDefaults(actor) {
   return {
     traits: defaultTraits(actor),
     damageTypes: defaultDamageTypes(actor),
     traditions: defaultTraditions(actor),
+    senses: creatureSenses(actor),
   };
 }
