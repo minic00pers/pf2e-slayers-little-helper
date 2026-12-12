@@ -1,5 +1,6 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { isAlreadyClaimed } from "./trophies.js";
+import { isMarkedQuarry } from "./quarry.js";
 import { ClaimTrophyDialog } from "./claim-dialog.js";
 
 export const isSlayer = (actor) => actor?.type === "character" && actor.class?.slug === "slayer";
@@ -13,13 +14,6 @@ function isDead(actor, tokenDoc) {
   if ((actor.hitPoints?.value ?? 1) <= 0) return true;
   if (actor.statuses?.has?.("dead")) return true;
   return !!tokenDoc.combatant?.defeated;
-}
-
-function wasQuarry(slayer, tokenDoc) {
-  const marks = slayer.synthetics?.tokenMarks;
-  if (!marks) return false;
-  // PF2e stores one or more mark slugs per token UUID.
-  return [marks.get(tokenDoc.uuid) ?? []].flat().includes("quarry");
 }
 
 /**
@@ -41,7 +35,7 @@ export function validateClaim(slayer) {
   const foe = tokenDoc.actor;
   if (!foe || foe === slayer) return warn("OneTarget");
   if (!isDead(foe, tokenDoc)) return warn("NotDead", { name: tokenDoc.name });
-  if (!game.settings.get(MODULE_ID, "claimAnyCreature") && !wasQuarry(slayer, tokenDoc))
+  if (!game.settings.get(MODULE_ID, "claimAnyCreature") && !isMarkedQuarry(slayer, tokenDoc))
     return warn("NotQuarry", { name: tokenDoc.name });
   if (isAlreadyClaimed(slayer, tokenDoc)) return warn("AlreadyClaimed", { name: tokenDoc.name });
   return tokenDoc;

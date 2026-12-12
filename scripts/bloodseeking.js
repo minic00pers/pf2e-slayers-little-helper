@@ -1,5 +1,6 @@
 import { MODULE_ID } from "./constants.js";
 import { isSlayer } from "./claim-trophy.js";
+import { isMarkedQuarry } from "./quarry.js";
 import { BLADE_TAG, FULLER_OPTION, bladeFeat, getArsenal, hasSpecializedArsenal, setArsenal, weaponDice } from "./arsenal.js";
 
 const APPLYING = Symbol("slh-applying");
@@ -25,9 +26,8 @@ const inCombat = (actor, combat = game.combat) =>
 function quarryTargetUuid(message, actor) {
   const target = message.flags.pf2e?.context?.target?.token;
   if (!target) return null;
-  const marks = actor.synthetics?.tokenMarks;
-  const slugs = [marks?.get(target) ?? []].flat();
-  return slugs.includes("quarry") ? target : null;
+  const tokenDoc = fromUuidSync(target);
+  return isMarkedQuarry(actor, tokenDoc) ? target : null;
 }
 
 /**
