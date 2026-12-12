@@ -4,8 +4,9 @@ import { getTrophyData } from "./trophies.js";
 import { canShift, weaponConfigurations } from "./shifting-hunt.js";
 import {
   RUNES, attachableTrophies, eligibleWeapons, getArsenal, hasFeat, hasSpecializedArsenal, reinforce,
-  signatureTool, unlock, weaponDice,
+  signatureTools, unlock, weaponDice,
 } from "./arsenal.js";
+import { VIALS_TAG, getVials, ignitionTypes, reinforceVials, toolkit, vialsTrophy } from "./vials.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 const dmgLabel = (t) => game.i18n.localize(CONFIG.PF2E.damageTypes[t] ?? t);
@@ -38,7 +39,7 @@ function lockedView(actor, arsenal) {
 
 function editView(actor, arsenal) {
   const weapons = eligibleWeapons(actor);
-  const trophies = attachableTrophies(actor);
+  const trophies = attachableTrophies(actor);  // blade
   const selectedWeapon = actor.items.get(arsenal.weaponId) ?? weapons.find((w) => w.system.traits.otherTags?.includes("bloodseeking-blade")) ?? weapons[0];
   const selectedTrophy = actor.items.get(arsenal.trophyId) ?? null;
   const trophyTypes = selectedTrophy ? getTrophyData(selectedTrophy).damageTypes : [];
@@ -68,54 +69,89 @@ function editView(actor, arsenal) {
   ].join("");
 }
 
-function renderArsenal(sheet, html) {
-  const actor = sheet.actor;
-  if (!isSlayer(actor)) return;
-  const root = html instanceof HTMLElement ? html : html?.[0];
-  const inventory = root?.querySelector("section[data-inventory]");
-  if (!inventory) return;
-  inventory.querySelector(".slh-arsenal")?.remove();
+const senseText = (trophy) =>
+  (getTrophyData(trophy).senses ?? []).map((x) => (x.range ? `${x.label} ${x.range} ft` : x.label)).join(", ") || "—";
 
-  const tool = signatureTool(actor);
-  const arsenal = getArsenal(actor);
-  const editable = actor.isOwner && sheet.isEditable;
-  const panel = document.createElement("section");
-  panel.className = "slh-arsenal";
-  const state = arsenal.locked ? localize("Arsenal.Locked") : localize("Arsenal.Unlocked.Label");
+function vialsLockedView(actor) {
+  const kit = toolkit(actor);
+  const trophy = vialsTrophy(actor);
+  const rows = [
+    [localize("Vials.Toolkit"), kit?.name ?? "—"],
+    [localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")],
+    [localize("Vials.Ignition"), ignitionTypes(actor).map(dmgLabel).join(", ")],
+  ];
+  if (trophy) rows.push([localize("Vials.Eye"), senseText(trophy)]);
+  return rows
+    .map(([k, v]) => `<div class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(k)}</span><span class="slh-arsenal__value">${esc(v)}</span></div>`)
+    .join("");
+}
+
+function vialsEditView(actor) {
+  const kit = toolkit(actor);
+  const current = vialsTrophy(actor);
+  const trophies = attachableTrophies(actor, VIALS_TAG);
+  const row = (label, control) =>
+    `<label class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(label)}</span><span class="slh-arsenal__control">${control}</span></label>`;
+  return [
+    `<div class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(localize("Vials.Toolkit"))}</span><span class="slh-arsenal__value">${esc(kit?.name ?? "—")}</span></div>`,
+    row(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !current)}${trophies.map((t) => option(t.id, t.name, t.id === current?.id)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Vials.Help"))}</p>`,
+  ].join("");
+}
+
+function toolBlock(actor, tool, editable) {
+  const block = document.createElement("div");
+  block.className = "slh-arsenal__tool";
+  block.dataset.tool = tool.slug;
+  const isBlade = tool.slug === "bloodseeking-blade";
+  const locked = isBlade ? getArsenal(actor).locked : getVials(actor).locked;
+  const state = locked ? localize("Arsenal.Locked") : localize("Arsenal.Unlocked.Label");
 
   let body;
-  if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.feat?.name ?? "?" }))}</p>`;
-  else if (arsenal.locked || !editable) body = lockedView(actor, arsenal);
-  else body = editView(actor, arsenal);
+  if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.feat.name }))}</p>`;
+  else if (locked || !editable) body = isBlade ? lockedView(actor, getArsenal(actor)) : vialsLockedView(actor);
+  else body = isBlade ? editView(actor, getArsenal(actor)) : vialsEditView(actor);
 
   const buttons = [];
-  if (tool.supported && editable && !arsenal.locked) buttons.push(`<button type="button" data-slh="reinforce"><i class="fa-solid fa-hammer"></i> ${esc(localize("Arsenal.Reinforce"))}</button>`);
-  if (tool.supported && arsenal.locked && game.user.isGM) buttons.push(`<button type="button" data-slh="unlock"><i class="fa-solid fa-lock-open"></i> ${esc(localize("Arsenal.Unlock"))}</button>`);
+  if (tool.supported && editable && !locked) buttons.push(`<button type="button" data-slh="reinforce"><i class="fa-solid fa-hammer"></i> ${esc(localize("Arsenal.Reinforce"))}</button>`);
+  if (tool.supported && locked && game.user.isGM) buttons.push(`<button type="button" data-slh="unlock"><i class="fa-solid fa-lock-open"></i> ${esc(localize("Arsenal.Unlock"))}</button>`);
 
-  panel.innerHTML = `
-    <header><h3>${esc(localize("Arsenal.Title"))}</h3><span>${esc(state)}</span></header>
-    <div class="slh-arsenal__tool">
-      <h4>${esc(tool.feat?.name ?? localize("Arsenal.NoTool"))}</h4>
-      <div class="slh-arsenal__body">${body}</div>
-    </div>
+  block.innerHTML = `
+    <h4><span>${esc(tool.feat.name)}</span>${tool.supported ? `<span class="slh-arsenal__state">${esc(state)}</span>` : ""}</h4>
+    <div class="slh-arsenal__body">${body}</div>
     ${buttons.length ? `<footer>${buttons.join("")}</footer>` : ""}`;
 
-  panel.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
+  const value = (n) => block.querySelector(`[name=${n}]`)?.value || null;
+  block.querySelector("[data-slh=unlock]")?.addEventListener("click", () => unlock(actor, "GM"));
+
+  if (!isBlade) {
+    block.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      try {
+        await reinforceVials(actor, { trophyId: value("trophyId") });
+      } catch (error) {
+        ui.notifications.error(error.message);
+        ev.currentTarget.disabled = false;
+      }
+    });
+    return block;
+  }
+
+  block.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
     // Re-render the damage-type choices from the newly picked trophy.
     const trophy = actor.items.get(ev.currentTarget.value);
     const types = trophy ? getTrophyData(trophy).damageTypes : [];
-    for (const select of panel.querySelectorAll("[name=damageType], [name=damageTypeAlt]")) {
+    for (const select of block.querySelectorAll("[name=damageType], [name=damageTypeAlt]")) {
       select.innerHTML = types.map((t) => option(t, dmgLabel(t), false)).join("");
       select.disabled = !trophy;
     }
   });
-  panel.querySelector("[name=weaponId]")?.addEventListener("change", async (ev) => {
+  block.querySelector("[name=weaponId]")?.addEventListener("change", async (ev) => {
     // Saving the draft weapon re-renders the sheet, which shows or hides the Shifting Hunt row.
     await actor.setFlag(MODULE_ID, "arsenal", { ...getArsenal(actor), weaponId: ev.currentTarget.value });
   });
-  panel.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
+  block.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
     ev.currentTarget.disabled = true;
-    const value = (n) => panel.querySelector(`[name=${n}]`)?.value || null;
     try {
       await reinforce(actor, {
         weaponId: value("weaponId"),
@@ -129,8 +165,24 @@ function renderArsenal(sheet, html) {
       ev.currentTarget.disabled = false;
     }
   });
-  panel.querySelector("[data-slh=unlock]")?.addEventListener("click", () => unlock(actor, "GM"));
+  return block;
+}
 
+function renderArsenal(sheet, html) {
+  const actor = sheet.actor;
+  if (!isSlayer(actor)) return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const inventory = root?.querySelector("section[data-inventory]");
+  if (!inventory) return;
+  inventory.querySelector(".slh-arsenal")?.remove();
+
+  const tools = signatureTools(actor);
+  const editable = actor.isOwner && sheet.isEditable;
+  const panel = document.createElement("section");
+  panel.className = "slh-arsenal";
+  panel.innerHTML = `<header><h3>${esc(localize("Arsenal.Title"))}</h3></header>`;
+  if (!tools.length) panel.insertAdjacentHTML("beforeend", `<p class="slh-arsenal__help">${esc(localize("Arsenal.NoTool"))}</p>`);
+  for (const tool of tools) panel.append(toolBlock(actor, tool, editable));
   inventory.prepend(panel);
 }
 

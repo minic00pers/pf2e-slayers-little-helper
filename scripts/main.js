@@ -4,10 +4,12 @@ import { deriveTrophyDefaults } from "./trophy-data.js";
 import { getTrophies, getUnusedTrophies } from "./trophies.js";
 import { registerArsenalPanel } from "./arsenal-panel.js";
 import { registerBloodseeking } from "./bloodseeking.js";
+import { registerChymist, chymistsEye } from "./chymist.js";
 import { getArsenal, reinforce, unlock } from "./arsenal.js";
 
 registerArsenalPanel();
 registerBloodseeking();
+registerChymist();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -50,6 +52,7 @@ Hooks.once("ready", () => {
     getArsenal,
     reinforce,
     unlock,
+    chymistsEye,
   };
 });
 

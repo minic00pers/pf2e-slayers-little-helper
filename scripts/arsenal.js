@@ -30,12 +30,19 @@ export const bladeFeat = (actor) => actor.itemTypes.feat.find((f) => f.slug === 
 export const hasFeat = (actor, slug) => actor.itemTypes.feat.some((f) => f.slug === slug);
 export const hasSpecializedArsenal = (actor) => hasFeat(actor, "specialized-arsenal");
 
-/** The signature tool chosen through Slayer's Arsenal (only Bloodseeking Blade is automated so far). */
+export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials"];
+
+/** Every signature tool the Slayer has (a second one arrives with Expanded Arsenal at 11th level). */
+export function signatureTools(actor) {
+  return actor.itemTypes.feat
+    .filter((f) => f.system.traits.otherTags?.includes("slayer-signature-tool") || SUPPORTED_TOOLS.includes(f.slug))
+    .filter((f) => f.system.category === "classfeature")
+    .map((feat) => ({ feat, slug: feat.slug, supported: SUPPORTED_TOOLS.includes(feat.slug) }));
+}
+
+/** @deprecated use signatureTools */
 export function signatureTool(actor) {
-  const arsenal = actor.itemTypes.feat.find((f) => f.slug === "slayers-arsenal");
-  const uuid = arsenal?.flags.pf2e?.rulesSelections?.signatureTool;
-  const feat = actor.itemTypes.feat.find((f) => f._stats?.compendiumSource === uuid || f.sourceId === uuid);
-  return { feat: feat ?? null, supported: feat?.slug === "bloodseeking-blade" };
+  return signatureTools(actor)[0] ?? { feat: null, slug: null, supported: false };
 }
 
 /** The weapon currently carrying the Bloodseeking Blade tag. */
@@ -53,12 +60,11 @@ export function eligibleWeapons(actor) {
   });
 }
 
-/** Trophies the Slayer can attach: unused ones plus whatever is attached to the blade now. */
-export function attachableTrophies(actor) {
-  const arsenal = getArsenal(actor);
+/** Trophies a tool can take: unused ones plus whatever is already attached to that tool. */
+export function attachableTrophies(actor, tag = BLADE_TAG) {
   return getTrophies(actor).filter((t) => {
-    const data = getTrophyData(t);
-    return !data.attachedTo || t.id === arsenal.trophyId;
+    const attachedTo = getTrophyData(t).attachedTo;
+    return !attachedTo || attachedTo === tag;
   });
 }
 
@@ -144,7 +150,9 @@ export async function reinforce(actor, { weaponId, trophyId, damageType, damageT
 
 export async function unlock(actor, reason) {
   const arsenal = getArsenal(actor);
-  if (!arsenal.locked) return;
-  await setArsenal(actor, { locked: false });
+  const vials = actor.getFlag(MODULE_ID, "vials");
+  if (!arsenal.locked && !vials?.locked) return;
+  if (arsenal.locked) await setArsenal(actor, { locked: false });
+  if (vials?.locked) await actor.setFlag(MODULE_ID, "vials", { ...vials, locked: false });
   if (reason) ui.notifications.info(localize(`Arsenal.Unlocked.${reason}`, { name: actor.name }));
 }

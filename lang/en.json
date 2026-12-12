@@ -86,7 +86,7 @@
         "Reinforced": "{actor} reinforces {weapon} with the {trophy} (Bloody Fuller: {type}).",
         "Designated": "{actor} designates {weapon} as their bloodseeking blade."
       },
-      "NoTool": "No signature tool"
+      "NoTool": "No signature tool found."
     },
     "Shifting": {
       "Ranged": "ranged",
@@ -97,6 +97,28 @@
       "ModularOther": "other modes",
       "EffectName": "Shifting Hunt: Bloody Fuller",
       "EffectDescription": "Managed by Slayer's Little Helper. Switches Bloody Fuller's damage type when your bloodseeking blade is in its {alt} configuration instead of {primary}."
+    },
+    "Vials": {
+      "Toolkit": "Alchemist's toolkit",
+      "Ignition": "Ignition Vial",
+      "Eye": "Chymist's Eye senses",
+      "IgnitionType": "Damage type:",
+      "Help": "Ignition Vial can use the trophy's non-physical damage types (pick one on its chat card). Chymist's Eye offers the trophy's senses.",
+      "Chat": {
+        "Reinforced": "{actor} reinforces their chymist's vials with the {trophy}.",
+        "Plain": "{actor} prepares their chymist's vials without a trophy."
+      }
+    },
+    "Eye": {
+      "Title": "Chymist's Eye",
+      "Prompt": "Choose a sense from the {trophy}:",
+      "Drink": "Drink",
+      "EffectName": "Chymist's Eye",
+      "EffectNameSense": "Chymist's Eye ({sense})",
+      "Base": "You can detect your quarry within 30 feet as a precise sense for 10 minutes.",
+      "Reinforced": "You also gain {sense} from the {trophy} for the duration.",
+      "WarningLabel": "Reminder:",
+      "Warning": "Chymist's Eye only works on your marked quarry within 30 feet. Your table enforces this."
     }
   }
 }
