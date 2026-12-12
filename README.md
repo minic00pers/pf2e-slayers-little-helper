@@ -14,9 +14,11 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 - **Bloody Fuller**: the extra damage applies to the first Strike with the blade each turn in combat.
 - **Shifting Hunt**: with the feat and a combination, modular or two-hand blade, pick a second Bloody Fuller damage type for the other configuration (melee use, a non-default modular type, or two hands). It switches automatically when you Strike.
 - **Quarry resistance**: damage from the blade against your quarry ignores 1 + weapon damage dice of physical resistance (any resistance at 7th level).
+- **Chymist's Vials**: trophies also record the creature's vision senses. The Arsenal section can reinforce the vials with a trophy. Chymist's Eye then asks which of the trophy's senses to gain and adds a 10-minute effect. Ignition Vial cards get buttons to pick any of the trophy's non-physical damage types.
 
 ## Planned
-- Chymist's Vials, Consecrated Panoply and Warded Mail signature tools
+- Consecrated Panoply and Warded Mail signature tools
+- Feats that modify Chymist's Vials
 
 ## Installation
 Manifest URL (once a release is published):

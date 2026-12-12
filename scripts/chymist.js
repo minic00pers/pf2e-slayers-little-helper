@@ -60,14 +60,14 @@ export async function chymistsEye(actor) {
   ui.notifications.warn(localize("Eye.Warning"));
 }
 
-/** Adds damage-type buttons to Ignition Vial chat cards when the trophy allows more than fire. */
+/** Adds damage-type buttons to Ignition Vial chat cards when the trophy offers more than one type. */
 function decorateIgnitionCard(message, html) {
   const item = message.item;
   if (item?.slug !== "ignition-vial") return;
   const actor = item.actor;
   if (!isSlayer(actor)) return;
   const types = ignitionTypes(actor);
-  if (types.length === 1 && types[0] === "fire") return;
+  if (types.length < 2) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
   const content = root?.querySelector(".message-content");
   if (!content || content.querySelector(".slh-ignition")) return;
@@ -83,9 +83,13 @@ function decorateIgnitionCard(message, html) {
     if (!button || !actor.isOwner) return;
     ev.preventDefault();
     ev.stopPropagation();
+    bar.querySelectorAll("button").forEach((b) => (b.disabled = true));
     await setIgnitionType(actor, button.dataset.type);
-    // Re-render so the inline damage link picks up the new damage type.
-    ui.chat?.updateMessage?.(message);
+    // The card's damage link and traits are baked into the message, so rebuild its content.
+    const fresh = await item.toMessage(null, { create: false });
+    const content = fresh?.content ?? fresh?._source?.content;
+    if (content && (message.isOwner || game.user.isGM)) await message.update({ content });
+    else ui.chat?.updateMessage?.(message);
   });
   content.append(bar);
 }

@@ -99,7 +99,7 @@
       "EffectDescription": "Managed by Slayer's Little Helper. Switches Bloody Fuller's damage type when your bloodseeking blade is in its {alt} configuration instead of {primary}."
     },
     "Vials": {
-      "Toolkit": "Alchemist's toolkit",
+      "Toolkit": "Toolkit",
       "Ignition": "Ignition Vial",
       "Eye": "Chymist's Eye senses",
       "IgnitionType": "Damage type:",
