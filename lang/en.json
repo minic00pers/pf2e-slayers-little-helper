@@ -119,6 +119,30 @@
       "Reinforced": "You also gain {sense} from the {trophy} for the duration.",
       "WarningLabel": "Reminder:",
       "Warning": "Chymist's Eye only works on your marked quarry within 30 feet. Your table enforces this."
+    },
+    "Panoply": {
+      "Sanctification": "Hunting spikes",
+      "Material": "Spike material",
+      "Runes": "Spike runes",
+      "RunesValue": "+{potency} {striking} dagger",
+      "Charms": "Safeguard Charms",
+      "CharmsQuarry": "+1 status to saves vs your quarry",
+      "CharmsTrophy": "+1 vs {traits}",
+      "CharmsSpells": "+1 vs {traditions} spells",
+      "Help": "The trophy adds +1 to saves against creatures with its traits and spells of its traditions. Hunting Spike strikes use the holy or unholy trait (and the material at 7th level).",
+      "EffectName": "Safeguard Charms ({trophy})",
+      "EffectLabel": "Safeguard Charms (trophy)",
+      "EffectDescription": "Managed by Slayer's Little Helper. +1 status bonus to saving throws against creatures with these traits: {traits}; and against spells of these traditions: {traditions}.",
+      "Chat": {
+        "Reinforced": "{actor} reinforces their consecrated panoply with the {trophy} ({extras}).",
+        "Plain": "{actor} prepares their consecrated panoply ({extras})."
+      }
+    },
+    "Spike": {
+      "Melee": "Melee",
+      "Thrown": "Thrown ({range} ft)",
+      "NoHand": "{actor} needs a free hand to draw a hunting spike.",
+      "NoStrike": "No Hunting Spike strike found on this character."
     }
   }
 }

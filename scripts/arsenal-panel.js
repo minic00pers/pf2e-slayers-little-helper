@@ -7,6 +7,10 @@ import {
   signatureTools, unlock, weaponDice,
 } from "./arsenal.js";
 import { VIALS_TAG, getVials, ignitionTypes, reinforceVials, toolkit, vialsTrophy } from "./vials.js";
+import {
+  PANOPLY_TAG, SANCTIFICATIONS, getPanoply, materialChoices, materialLabel, panoplyTrophy, reinforcePanoply,
+  sanctificationLabel, spikeRunes,
+} from "./panoply.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 const dmgLabel = (t) => game.i18n.localize(CONFIG.PF2E.damageTypes[t] ?? t);
@@ -99,18 +103,81 @@ function vialsEditView(actor) {
   ].join("");
 }
 
+const valueRow = (k, v) =>
+  `<div class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(k)}</span><span class="slh-arsenal__value">${esc(v)}</span></div>`;
+const controlRow = (label, control) =>
+  `<label class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(label)}</span><span class="slh-arsenal__control">${control}</span></label>`;
+
+function charmsText(trophy) {
+  if (!trophy) return localize("Panoply.CharmsQuarry");
+  const data = getTrophyData(trophy);
+  const traits = (data.traits ?? []).map((t) => game.i18n.localize(CONFIG.PF2E.creatureTraits[t] ?? t));
+  const trads = (data.traditions ?? []).map((t) => game.i18n.localize(CONFIG.PF2E.magicTraditions[t] ?? t));
+  return [
+    localize("Panoply.CharmsQuarry"),
+    traits.length ? localize("Panoply.CharmsTrophy", { traits: traits.join(", ") }) : null,
+    trads.length ? localize("Panoply.CharmsSpells", { traditions: trads.join(", ") }) : null,
+  ].filter(Boolean).join("; ");
+}
+
+function panoplyLockedView(actor) {
+  const panoply = getPanoply(actor);
+  const trophy = panoplyTrophy(actor);
+  const runes = spikeRunes(actor);
+  const spikes = [sanctificationLabel(panoply.sanctification), panoply.material ? materialLabel(panoply.material) : null].filter(Boolean).join(", ");
+  return [
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Panoply.Charms"), charmsText(trophy)),
+    valueRow(localize("Panoply.Sanctification"), spikes),
+    runes ? valueRow(localize("Panoply.Runes"), localize("Panoply.RunesValue", runes)) : "",
+  ].join("");
+}
+
+function panoplyEditView(actor) {
+  const panoply = getPanoply(actor);
+  const current = panoplyTrophy(actor);
+  const trophies = attachableTrophies(actor, PANOPLY_TAG);
+  const materials = materialChoices(actor);
+  return [
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !current)}${trophies.map((t) => option(t.id, t.name, t.id === current?.id)).join("")}</select>`),
+    controlRow(localize("Panoply.Sanctification"), `<select name="sanctification">${SANCTIFICATIONS.map((v) => option(v, sanctificationLabel(v), v === panoply.sanctification)).join("")}</select>`),
+    materials.length
+      ? controlRow(localize("Panoply.Material"), `<select name="material">${materials.map((m) => option(m, materialLabel(m), m === panoply.material)).join("")}</select>`)
+      : "",
+    `<p class="slh-arsenal__help">${esc(localize("Panoply.Help"))}</p>`,
+  ].join("");
+}
+
+/** Per-tool hooks for the simple tools (the blade has its own handling below). */
+const SIMPLE_TOOLS = {
+  "chymists-vials": {
+    locked: (actor) => getVials(actor).locked,
+    lockedView: vialsLockedView,
+    editView: vialsEditView,
+    reinforce: (actor, value) => reinforceVials(actor, { trophyId: value("trophyId") }),
+  },
+  "consecrated-panoply": {
+    locked: (actor) => getPanoply(actor).locked,
+    lockedView: panoplyLockedView,
+    editView: panoplyEditView,
+    reinforce: (actor, value) =>
+      reinforcePanoply(actor, { trophyId: value("trophyId"), sanctification: value("sanctification"), material: value("material") }),
+  },
+};
+
 function toolBlock(actor, tool, editable) {
   const block = document.createElement("div");
   block.className = "slh-arsenal__tool";
   block.dataset.tool = tool.slug;
   const isBlade = tool.slug === "bloodseeking-blade";
-  const locked = isBlade ? getArsenal(actor).locked : getVials(actor).locked;
+  const simple = SIMPLE_TOOLS[tool.slug];
+  const locked = isBlade ? getArsenal(actor).locked : !!simple?.locked(actor);
   const state = locked ? localize("Arsenal.Locked") : localize("Arsenal.Unlocked.Label");
 
   let body;
   if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.feat.name }))}</p>`;
-  else if (locked || !editable) body = isBlade ? lockedView(actor, getArsenal(actor)) : vialsLockedView(actor);
-  else body = isBlade ? editView(actor, getArsenal(actor)) : vialsEditView(actor);
+  else if (locked || !editable) body = isBlade ? lockedView(actor, getArsenal(actor)) : simple.lockedView(actor);
+  else body = isBlade ? editView(actor, getArsenal(actor)) : simple.editView(actor);
 
   const buttons = [];
   if (tool.supported && editable && !locked) buttons.push(`<button type="button" data-slh="reinforce"><i class="fa-solid fa-hammer"></i> ${esc(localize("Arsenal.Reinforce"))}</button>`);
@@ -128,7 +195,7 @@ function toolBlock(actor, tool, editable) {
     block.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
       ev.currentTarget.disabled = true;
       try {
-        await reinforceVials(actor, { trophyId: value("trophyId") });
+        await simple.reinforce(actor, value);
       } catch (error) {
         ui.notifications.error(error.message);
         ev.currentTarget.disabled = false;

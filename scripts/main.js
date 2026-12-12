@@ -6,10 +6,13 @@ import { registerArsenalPanel } from "./arsenal-panel.js";
 import { registerBloodseeking } from "./bloodseeking.js";
 import { registerChymist, chymistsEye } from "./chymist.js";
 import { getArsenal, reinforce, unlock } from "./arsenal.js";
+import { registerHuntingSpike, huntingSpike } from "./hunting-spike.js";
+import { reinforcePanoply } from "./panoply.js";
 
 registerArsenalPanel();
 registerBloodseeking();
 registerChymist();
+registerHuntingSpike();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -53,6 +56,8 @@ Hooks.once("ready", () => {
     reinforce,
     unlock,
     chymistsEye,
+    huntingSpike,
+    reinforcePanoply,
   };
 });
 

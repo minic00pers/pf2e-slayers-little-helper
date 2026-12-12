@@ -30,7 +30,7 @@ export const bladeFeat = (actor) => actor.itemTypes.feat.find((f) => f.slug === 
 export const hasFeat = (actor, slug) => actor.itemTypes.feat.some((f) => f.slug === slug);
 export const hasSpecializedArsenal = (actor) => hasFeat(actor, "specialized-arsenal");
 
-export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials"];
+export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials", "consecrated-panoply"];
 
 /** Every signature tool the Slayer has (a second one arrives with Expanded Arsenal at 11th level). */
 export function signatureTools(actor) {
@@ -150,9 +150,9 @@ export async function reinforce(actor, { weaponId, trophyId, damageType, damageT
 
 export async function unlock(actor, reason) {
   const arsenal = getArsenal(actor);
-  const vials = actor.getFlag(MODULE_ID, "vials");
-  if (!arsenal.locked && !vials?.locked) return;
+  const others = ["vials", "panoply"].map((key) => [key, actor.getFlag(MODULE_ID, key)]).filter(([, f]) => f?.locked);
+  if (!arsenal.locked && !others.length) return;
   if (arsenal.locked) await setArsenal(actor, { locked: false });
-  if (vials?.locked) await actor.setFlag(MODULE_ID, "vials", { ...vials, locked: false });
+  for (const [key, flag] of others) await actor.setFlag(MODULE_ID, key, { ...flag, locked: false });
   if (reason) ui.notifications.info(localize(`Arsenal.Unlocked.${reason}`, { name: actor.name }));
 }
