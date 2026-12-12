@@ -8,11 +8,16 @@ import { registerChymist, chymistsEye } from "./chymist.js";
 import { getArsenal, reinforce, unlock } from "./arsenal.js";
 import { registerHuntingSpike, huntingSpike } from "./hunting-spike.js";
 import { reinforcePanoply } from "./panoply.js";
+import { reinforceWarded } from "./warded.js";
+import { registerQuarryMirror } from "./quarry.js";
+import { registerArmoredShelter } from "./armored-shelter.js";
 
 registerArsenalPanel();
 registerBloodseeking();
 registerChymist();
 registerHuntingSpike();
+registerQuarryMirror();
+registerArmoredShelter();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -58,6 +63,7 @@ Hooks.once("ready", () => {
     chymistsEye,
     huntingSpike,
     reinforcePanoply,
+    reinforceWarded,
   };
 });
 

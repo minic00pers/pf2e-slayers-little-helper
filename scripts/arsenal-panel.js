@@ -11,6 +11,9 @@ import {
   PANOPLY_TAG, SANCTIFICATIONS, getPanoply, materialChoices, materialLabel, panoplyTrophy, reinforcePanoply,
   sanctificationLabel, spikeRunes,
 } from "./panoply.js";
+import {
+  WARDED_TAG, eligibleArmor, getWarded, hasSpecialized, plateValue, reinforceWarded, reinforcedValue, wardedArmor, wardedTrophy,
+} from "./warded.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 const dmgLabel = (t) => game.i18n.localize(CONFIG.PF2E.damageTypes[t] ?? t);
@@ -148,6 +151,35 @@ function panoplyEditView(actor) {
   ].join("");
 }
 
+function wardedLockedView(actor) {
+  const warded = getWarded(actor);
+  const armor = wardedArmor(actor);
+  const trophy = wardedTrophy(actor);
+  const worn = armor?.isEquipped && armor?.isWorn !== false;
+  const rows = [
+    valueRow(localize("Warded.Armor"), armor ? `${armor.name}${worn ? "" : ` (${localize("Warded.NotWorn")})`}` : "—"),
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Warded.Plate"), localize(hasSpecialized(actor) ? "Warded.PlateAll" : "Warded.PlatePhysical", { value: plateValue(armor) })),
+  ];
+  if (trophy && warded.damageType)
+    rows.push(valueRow(localize("Warded.Reinforced"), localize("Warded.ReinforcedValue", { value: reinforcedValue(actor), type: dmgLabel(warded.damageType) })));
+  return rows.join("");
+}
+
+function wardedEditView(actor) {
+  const warded = getWarded(actor);
+  const current = wardedArmor(actor);
+  const trophy = wardedTrophy(actor);
+  const trophies = attachableTrophies(actor, WARDED_TAG);
+  const types = trophy ? getTrophyData(trophy).damageTypes : [];
+  return [
+    controlRow(localize("Warded.Armor"), `<select name="armorId">${eligibleArmor(actor).map((a) => option(a.id, a.name, a.id === current?.id)).join("")}</select>`),
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies.map((t) => option(t.id, t.name, t.id === trophy?.id)).join("")}</select>`),
+    controlRow(localize("Warded.Reinforced"), `<select name="damageType" ${trophy ? "" : "disabled"}>${types.map((t) => option(t, dmgLabel(t), t === warded.damageType)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Warded.Help"))}</p>`,
+  ].join("");
+}
+
 /** Per-tool hooks for the simple tools (the blade has its own handling below). */
 const SIMPLE_TOOLS = {
   "chymists-vials": {
@@ -162,6 +194,13 @@ const SIMPLE_TOOLS = {
     editView: panoplyEditView,
     reinforce: (actor, value) =>
       reinforcePanoply(actor, { trophyId: value("trophyId"), sanctification: value("sanctification"), material: value("material") }),
+  },
+  "warded-mail": {
+    locked: (actor) => getWarded(actor).locked,
+    lockedView: wardedLockedView,
+    editView: wardedEditView,
+    reinforce: (actor, value) =>
+      reinforceWarded(actor, { armorId: value("armorId"), trophyId: value("trophyId"), damageType: value("damageType") }),
   },
 };
 
@@ -192,6 +231,15 @@ function toolBlock(actor, tool, editable) {
   block.querySelector("[data-slh=unlock]")?.addEventListener("click", () => unlock(actor, "GM"));
 
   if (!isBlade) {
+    // Tools with a trophy damage-type choice refresh it when the trophy changes.
+    const typeSelect = block.querySelector("[name=damageType]");
+    if (typeSelect)
+      block.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
+        const trophy = actor.items.get(ev.currentTarget.value);
+        const types = trophy ? getTrophyData(trophy).damageTypes : [];
+        typeSelect.innerHTML = types.map((t) => option(t, dmgLabel(t), false)).join("");
+        typeSelect.disabled = !trophy;
+      });
     block.querySelector("[data-slh=reinforce]")?.addEventListener("click", async (ev) => {
       ev.currentTarget.disabled = true;
       try {

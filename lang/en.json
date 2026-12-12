@@ -143,6 +143,34 @@
       "Thrown": "Thrown ({range} ft)",
       "NoHand": "{actor} needs a free hand to draw a hunting spike.",
       "NoStrike": "No Hunting Spike strike found on this character."
+    },
+    "Warded": {
+      "Armor": "Armor",
+      "NotWorn": "not worn",
+      "Plate": "Fortified Plate",
+      "PlatePhysical": "resist {value} physical from your quarry",
+      "PlateAll": "resist {value} all damage from your quarry",
+      "Reinforced": "Trophy resistance",
+      "ReinforcedValue": "resist {value} {type}",
+      "Help": "Fortified Plate needs the armor worn. The trophy adds resistance (1 + half your level) to the damage type you pick.",
+      "Error": {
+        "Armor": "Pick a suit of armor."
+      },
+      "Chat": {
+        "Reinforced": "{actor} reinforces their {armor} with the {trophy} (resist {value} {type}).",
+        "Plain": "{actor} designates {armor} as their warded mail."
+      }
+    },
+    "Quarry": {
+      "MirrorName": "Quarry: {name}",
+      "MirrorDescription": "Managed by Slayer's Little Helper. Mirrors the Mark Quarry effect placed on your quarry, so rules that check your quarry (Fortified Plate, Safeguard Charms) work. Removed with it."
+    },
+    "Shelter": {
+      "NotWorn": "{actor} isn't wearing their warded mail, so Armored Shelter has no effect.",
+      "Ended": {
+        "Moved": "{actor} moved, so Armored Shelter ends.",
+        "Attacked": "{actor} used an attack action, so Armored Shelter ends."
+      }
     }
   }
 }

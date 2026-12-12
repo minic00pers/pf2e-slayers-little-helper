@@ -16,10 +16,11 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 - **Quarry resistance**: damage from the blade against your quarry ignores 1 + weapon damage dice of physical resistance (any resistance at 7th level).
 - **Chymist's Vials**: trophies also record the creature's vision senses. The Arsenal section can reinforce the vials with a trophy. Chymist's Eye then asks which of the trophy's senses to gain and adds a 10-minute effect. Ignition Vial cards get buttons to pick any of the trophy's non-physical damage types.
 - **Consecrated Panoply**: the Arsenal section reinforces the panoply with a trophy, picks holy or unholy for the hunting spikes, and from 7th level picks cold iron or silver (adamantine at 19th). The trophy adds a +1 status bonus to saves against creatures with its traits and spells of its traditions. Hunting Spike cards get Melee and Thrown strike buttons, and the action warns when you have no free hand.
+- **Warded Mail**: the Arsenal section designates the armor, attaches a trophy and picks the damage type for the reinforced resistance (1 + half level). Fortified Plate, armor specialization and the 7th-level all-damage resistance come from the playtest data. Armored Shelter ends when you move or use an attack action, and warns if the armor isn't worn.
+- **Quarry mirroring**: when "Effect: Mark Quarry" is applied to the foe (from the action card), the Slayer gets a matching quarry mark, so quarry rules such as Fortified Plate and Safeguard Charms work. It is removed with the foe's effect or token.
 
 ## Planned
-- Warded Mail signature tool
-- Feats that modify Chymist's Vials and Consecrated Panoply
+- Feats that modify the signature tools
 
 ## Installation
 Manifest URL (once a release is published):
