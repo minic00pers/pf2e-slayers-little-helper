@@ -22,14 +22,18 @@ function lockedView(actor, arsenal) {
   if (trophy) {
     const config = weaponConfigurations(weapon);
     const spent = arsenal.fullerSpent ? ` · ${localize("Arsenal.SpentThisTurn")}` : "";
-    if (arsenal.damageTypeAlt && config) {
-      rows.push([`${localize("Arsenal.BloodyFuller")} (${config.primary})`, `${dmgLabel(arsenal.damageType)}${spent}`]);
-      rows.push([`${localize("Arsenal.BloodyFuller")} (${config.alt})`, dmgLabel(arsenal.damageTypeAlt)]);
-    } else rows.push([localize("Arsenal.BloodyFuller"), `${dmgLabel(arsenal.damageType)}${spent}`]);
+    if (arsenal.damageTypeAlt && config)
+      rows.push([
+        `${localize("Arsenal.BloodyFuller")} (${config.primary}/${config.alt})`,
+        `${dmgLabel(arsenal.damageType)}/${dmgLabel(arsenal.damageTypeAlt)}${spent}`,
+      ]);
+    else rows.push([localize("Arsenal.BloodyFuller"), `${dmgLabel(arsenal.damageType)}${spent}`]);
   }
   if (arsenal.rune) rows.push([localize("Arsenal.Rune"), game.i18n.localize(`PF2E.WeaponPropertyRune.${arsenal.rune}.Name`)]);
   if (weapon) rows.push([localize("Arsenal.IgnoreResistance"), localize(hasSpecializedArsenal(actor) ? "Arsenal.IgnoreAll" : "Arsenal.IgnorePhysical", { amount: 1 + weaponDice(weapon) })]);
-  return rows.map(([k, v]) => `<span class="slh-arsenal__label">${esc(k)}</span><span class="slh-arsenal__value">${esc(v)}</span>`).join("");
+  return rows
+    .map(([k, v]) => `<div class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(k)}</span><span class="slh-arsenal__value">${esc(v)}</span></div>`)
+    .join("");
 }
 
 function editView(actor, arsenal) {
@@ -44,16 +48,24 @@ function editView(actor, arsenal) {
   const typeSelect = (name, current) =>
     `<select name="${name}" ${selectedTrophy ? "" : "disabled"}>${trophyTypes.map((t) => option(t, dmgLabel(t), t === current)).join("")}</select>`;
 
-  return `
-    <label>${esc(localize("Arsenal.Weapon"))}
-      <select name="weaponId">${weapons.map((w) => option(w.id, w.name, w.id === selectedWeapon?.id)).join("")}</select></label>
-    <label>${esc(localize("Arsenal.Trophy"))}
-      <select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !selectedTrophy)}${trophies.map((t) => option(t.id, t.name, t.id === selectedTrophy?.id)).join("")}</select></label>
-    <label>${esc(localize("Arsenal.BloodyFuller"))}${shifting ? ` (${esc(config.primary)})` : ""} ${typeSelect("damageType", arsenal.damageType)}</label>
-    ${shifting ? `<label>${esc(localize("Arsenal.BloodyFuller"))} (${esc(config.alt)}) ${typeSelect("damageTypeAlt", arsenal.damageTypeAlt ?? arsenal.damageType)}</label>` : ""}
-    ${hasSpecializedArsenal(actor) ? `<label>${esc(localize("Arsenal.Rune"))}
-      <select name="rune">${RUNES.map((r) => option(r, game.i18n.localize(`PF2E.WeaponPropertyRune.${r}.Name`), r === arsenal.rune)).join("")}</select></label>` : ""}
-    <p class="slh-arsenal__help">${esc(localize("Arsenal.Help"))}</p>`;
+  const row = (label, control) =>
+    `<label class="slh-arsenal__row"><span class="slh-arsenal__label">${esc(label)}</span><span class="slh-arsenal__control">${control}</span></label>`;
+  const fullerLabel = shifting
+    ? `${localize("Arsenal.BloodyFuller")} (${config.primary}/${config.alt})`
+    : localize("Arsenal.BloodyFuller");
+  const fullerControl = shifting
+    ? `${typeSelect("damageType", arsenal.damageType)}<span class="slh-arsenal__sep">/</span>${typeSelect("damageTypeAlt", arsenal.damageTypeAlt ?? arsenal.damageType)}`
+    : typeSelect("damageType", arsenal.damageType);
+
+  return [
+    row(localize("Arsenal.Weapon"), `<select name="weaponId">${weapons.map((w) => option(w.id, w.name, w.id === selectedWeapon?.id)).join("")}</select>`),
+    row(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !selectedTrophy)}${trophies.map((t) => option(t.id, t.name, t.id === selectedTrophy?.id)).join("")}</select>`),
+    row(fullerLabel, fullerControl),
+    hasSpecializedArsenal(actor)
+      ? row(localize("Arsenal.Rune"), `<select name="rune">${RUNES.map((r) => option(r, game.i18n.localize(`PF2E.WeaponPropertyRune.${r}.Name`), r === arsenal.rune)).join("")}</select>`)
+      : "",
+    `<p class="slh-arsenal__help">${esc(localize("Arsenal.Help"))}</p>`,
+  ].join("");
 }
 
 function renderArsenal(sheet, html) {
