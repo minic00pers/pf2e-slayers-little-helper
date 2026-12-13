@@ -15,14 +15,26 @@ const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 const hasFeat = (actor, slug) => !!actor?.itemTypes?.feat.some((f) => f.slug === slug);
 const rootOf = (html) => (html instanceof HTMLElement ? html : html?.[0]);
 
-/** Inferno Vial: point the Ignition Vial card's cone at 30 feet. */
+/**
+ * Inferno Vial: point the Ignition Vial card's cone at 30 feet. PF2e 8.x renders the area as
+ * <a class="effect-area" data-type="cone" data-distance="15">; PF2e 7.x (Foundry v13) as
+ * <span data-pf2-effect-area="cone" data-pf2-distance="15">. Handle both.
+ */
+const INFERNO_LINKS = [
+  ["a.effect-area[data-type=cone][data-distance='15']", "distance"],
+  ["[data-pf2-effect-area=cone][data-pf2-distance='15']", "pf2Distance"],
+];
 function inferno(message, html) {
   const item = message.item;
   if (item?.slug !== "ignition-vial" || !hasFeat(item.actor, "inferno-vial")) return;
-  for (const link of rootOf(html)?.querySelectorAll("a.effect-area[data-type=cone][data-distance='15']") ?? []) {
-    link.dataset.distance = "30";
-    for (const node of link.childNodes) if (node.nodeType === Node.TEXT_NODE) node.textContent = node.textContent.replace("15", "30");
-    link.dataset.tooltip = localize("Level16.Inferno");
+  const root = rootOf(html);
+  for (const [selector, key] of INFERNO_LINKS) {
+    for (const link of root?.querySelectorAll(selector) ?? []) {
+      link.dataset[key] = "30";
+      const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) node.textContent = node.textContent.replace("15", "30");
+      link.dataset.tooltip = localize("Level16.Inferno");
+    }
   }
 }
 
