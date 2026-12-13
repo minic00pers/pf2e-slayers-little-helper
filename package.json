@@ -1,0 +1,11 @@
+{
+  "name": "pf2e-slayers-little-helper",
+  "private": true,
+  "scripts": {
+    "pack": "node tools/build-packs.mjs",
+    "unpack": "node tools/build-packs.mjs --unpack"
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.0"
+  }
+}

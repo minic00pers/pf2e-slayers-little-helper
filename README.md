@@ -24,9 +24,13 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 - **Spirit Oil** (Apply Spirit Oil feat): a secondary tool reinforced with a trophy damage type. The feat's chat card gets an "Apply to" button per wielded weapon, which adds the playtest effect (deadly step, and 1d4 persistent damage on a crit when reinforced) with no prompts.
 - **Armor Spikes** (Spiked Surcoat feat): a secondary tool in the Arsenal section, reinforced with a trophy damage type for the extra 1 damage. The character gets an "Armor Spikes" effect whose damage link posts the spike damage (1 + armor potency, plus the trophy type) to chat for the GM to apply.
 - **Quarry mirroring**: when "Effect: Mark Quarry" is applied to the foe (from the action card), the Slayer gets a matching quarry mark, so quarry rules such as Fortified Plate and Safeguard Charms work. It is removed with the foe's effect or token.
+- **Shifting Combination** macro (in the module's "Slayer's Little Helper Macros" compendium): select your Slayer, target one creature and run it. Pick the weapon, the Interact (switch combination mode, modular damage type or grip) and the MAP. It rolls both Strikes, changes the weapon between them, applies the -2 to the second Strike unless either configuration is agile, and if both hit posts one combined damage roll so resistances and weaknesses apply once. Also available as `game.modules.get("pf2e-slayers-little-helper").api.shiftingCombination(actor)`.
 
 ## Planned
 - Feats that modify the signature tools
+
+## Development
+Compendium packs are built from JSON in `packs/_source/`: run `npm install` once, then `npm run pack` (or `npm run unpack` to export edits made in Foundry). Close the world before packing.
 
 ## Installation
 Manifest URL (once a release is published):

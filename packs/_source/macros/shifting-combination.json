@@ -1,0 +1,20 @@
+{
+  "_id": "slhShiftCombo001",
+  "name": "Shifting Combination",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/weapons/swords/sword-guard-flanged-purple.webp",
+  "command": "// Shifting Combination (Slayer feat 6). Select your Slayer's token and target one creature.\ngame.modules.get(\"pf2e-slayers-little-helper\")?.api?.shiftingCombination(actor ?? game.user.character);",
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.371",
+    "systemId": "pf2e",
+    "systemVersion": "8.7.2"
+  },
+  "_key": "!macros!slhShiftCombo001"
+}

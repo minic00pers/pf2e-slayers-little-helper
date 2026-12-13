@@ -56,6 +56,11 @@ function onPreCreateChatMessage(message) {
 /** Bloody Fuller reinforced: once the extra dice have been rolled this turn, switch them off. */
 async function onCreateChatMessage(message) {
   if (message.author?.id !== game.user.id) return;
+  await spendFuller(message);
+}
+
+/** Switch Bloody Fuller's extra dice off for the rest of the turn if this damage roll used them. */
+export async function spendFuller(message) {
   if (!isDamageRoll(message) || !isBladeStrike(message)) return;
   const actor = message.item.actor;
   if (!inCombat(actor)) return;

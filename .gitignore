@@ -1,3 +1,6 @@
 node_modules/
 *.zip
 .DS_Store
+packs/**/LOCK
+packs/**/LOG
+packs/**/LOG.old

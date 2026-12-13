@@ -15,6 +15,7 @@ import { registerSpikes, reinforceSpikes } from "./spikes.js";
 import { registerPaired, reinforcePaired } from "./paired.js";
 import { registerHonedStrike } from "./honed-strike.js";
 import { registerSpiritOil, applySpiritOil } from "./spirit-oil.js";
+import { shiftingCombination } from "./shifting-combination.js";
 
 registerArsenalPanel();
 registerBloodseeking();
@@ -75,6 +76,7 @@ Hooks.once("ready", () => {
     reinforceSpikes,
     reinforcePaired,
     applySpiritOil,
+    shiftingCombination,
   };
 });
 

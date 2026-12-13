@@ -217,6 +217,35 @@
         "Reinforced": "{actor} reinforces their spirit oil with the {trophy} ({type} persistent damage).",
         "Plain": "{actor} prepares their spirit oil without a trophy."
       }
+    },
+    "Combo": {
+      "Title": "Shifting Combination",
+      "Help": "Strike, Interact to change the weapon's configuration or grip, then Strike the same target again. Both Strikes use the MAP you pick; the second takes a −2 penalty unless either configuration is agile.",
+      "Weapon": "Weapon",
+      "FirstMode": "First Strike",
+      "Change": "Interact",
+      "ToMelee": "Switch to melee",
+      "ToRanged": "Switch to ranged",
+      "ToModular": "Switch to {type}",
+      "ToOneHand": "Change grip to one hand",
+      "ToTwoHands": "Change grip to two hands",
+      "NoHand": "no free hand",
+      "NoHandWarn": "{actor} needs a free hand to grip the weapon with two hands.",
+      "Map": "Multiple attack penalty",
+      "Map0": "None (first attack)",
+      "Map1": "Second attack",
+      "Map2": "Third attack or later",
+      "Strike": "Strike",
+      "Cancel": "Cancel",
+      "Total": "Shifting Combination Total Damage",
+      "BothMissed": "Both Strikes missed.",
+      "NoActor": "Select a token or assign a character first.",
+      "NoFeat": "{actor} doesn't have the Shifting Combination feat.",
+      "NoWeapon": "{actor} isn't holding a weapon with the combination, modular or two-hand trait.",
+      "OneTarget": "Target exactly one creature for Shifting Combination.",
+      "Error": "Shifting Combination failed; see the console for details.",
+      "Melee": "Melee",
+      "Ranged": "Ranged"
     }
   }
 }
