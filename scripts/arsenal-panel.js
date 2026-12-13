@@ -14,6 +14,7 @@ import {
 import {
   WARDED_TAG, eligibleArmor, getWarded, hasSpecialized, plateValue, reinforceWarded, reinforcedValue, wardedArmor, wardedTrophy,
 } from "./warded.js";
+import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 const dmgLabel = (t) => game.i18n.localize(CONFIG.PF2E.damageTypes[t] ?? t);
@@ -180,6 +181,28 @@ function wardedEditView(actor) {
   ].join("");
 }
 
+function spikesLockedView(actor) {
+  const spikes = getSpikes(actor);
+  const trophy = spikesTrophy(actor);
+  const extra = trophy && spikes.damageType ? ` + 1 ${dmgLabel(spikes.damageType)}` : "";
+  return [
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Spikes.Damage"), `${spikeDamage(actor)} ${dmgLabel("piercing")}${extra}`),
+  ].join("");
+}
+
+function spikesEditView(actor) {
+  const spikes = getSpikes(actor);
+  const trophy = spikesTrophy(actor);
+  const trophies = attachableTrophies(actor, SPIKES_TAG);
+  const types = trophy ? getTrophyData(trophy).damageTypes : [];
+  return [
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies.map((t) => option(t.id, t.name, t.id === trophy?.id)).join("")}</select>`),
+    controlRow(localize("Spikes.ExtraType"), `<select name="damageType" ${trophy ? "" : "disabled"}>${types.map((t) => option(t, dmgLabel(t), t === spikes.damageType)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Spikes.Help"))}</p>`,
+  ].join("");
+}
+
 /** Per-tool hooks for the simple tools (the blade has its own handling below). */
 const SIMPLE_TOOLS = {
   "chymists-vials": {
@@ -202,6 +225,12 @@ const SIMPLE_TOOLS = {
     reinforce: (actor, value) =>
       reinforceWarded(actor, { armorId: value("armorId"), trophyId: value("trophyId"), damageType: value("damageType") }),
   },
+  "spiked-surcoat": {
+    locked: (actor) => getSpikes(actor).locked,
+    lockedView: spikesLockedView,
+    editView: spikesEditView,
+    reinforce: (actor, value) => reinforceSpikes(actor, { trophyId: value("trophyId"), damageType: value("damageType") }),
+  },
 };
 
 function toolBlock(actor, tool, editable) {
@@ -214,7 +243,7 @@ function toolBlock(actor, tool, editable) {
   const state = locked ? localize("Arsenal.Locked") : localize("Arsenal.Unlocked.Label");
 
   let body;
-  if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.feat.name }))}</p>`;
+  if (!tool.supported) body = `<p class="slh-arsenal__help">${esc(localize("Arsenal.Unsupported", { tool: tool.label ?? tool.feat.name }))}</p>`;
   else if (locked || !editable) body = isBlade ? lockedView(actor, getArsenal(actor)) : simple.lockedView(actor);
   else body = isBlade ? editView(actor, getArsenal(actor)) : simple.editView(actor);
 
@@ -223,7 +252,7 @@ function toolBlock(actor, tool, editable) {
   if (tool.supported && locked && game.user.isGM) buttons.push(`<button type="button" data-slh="unlock"><i class="fa-solid fa-lock-open"></i> ${esc(localize("Arsenal.Unlock"))}</button>`);
 
   block.innerHTML = `
-    <h4><span>${esc(tool.feat.name)}</span>${tool.supported ? `<span class="slh-arsenal__state">${esc(state)}</span>` : ""}</h4>
+    <h4><span>${esc(tool.label ?? tool.feat.name)}</span>${tool.supported ? `<span class="slh-arsenal__state">${esc(state)}</span>` : ""}</h4>
     <div class="slh-arsenal__body">${body}</div>
     ${buttons.length ? `<footer>${buttons.join("")}</footer>` : ""}`;
 

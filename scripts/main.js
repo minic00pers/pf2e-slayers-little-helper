@@ -11,6 +11,7 @@ import { reinforcePanoply } from "./panoply.js";
 import { reinforceWarded } from "./warded.js";
 import { registerQuarryMirror } from "./quarry.js";
 import { registerArmoredShelter } from "./armored-shelter.js";
+import { registerSpikes, reinforceSpikes } from "./spikes.js";
 
 registerArsenalPanel();
 registerBloodseeking();
@@ -18,6 +19,7 @@ registerChymist();
 registerHuntingSpike();
 registerQuarryMirror();
 registerArmoredShelter();
+registerSpikes();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -64,6 +66,7 @@ Hooks.once("ready", () => {
     huntingSpike,
     reinforcePanoply,
     reinforceWarded,
+    reinforceSpikes,
   };
 });
 

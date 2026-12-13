@@ -171,6 +171,20 @@
         "Moved": "{actor} moved, so Armored Shelter ends.",
         "Attacked": "{actor} used an attack action, so Armored Shelter ends."
       }
+    },
+    "Spikes": {
+      "ToolName": "Armor Spikes",
+      "Damage": "Spike damage",
+      "ExtraType": "Extra 1 damage",
+      "Help": "The spikes deal 1 + your armor's potency rune in piercing damage. A trophy adds 1 damage of the type you pick.",
+      "EffectName": "Armor Spikes",
+      "RollLabel": "piercing damage",
+      "EffectText": "Whenever you are hit by an unarmed Strike, a Strike with a non-reach melee weapon, or are grabbed, the attacker takes {roll} equal to 1 + the value of your armor's potency rune (plus 1 damage of your reinforced trophy type).",
+      "EffectHint": "Click the damage link to post it to chat so the GM can apply it to the attacker.",
+      "Chat": {
+        "Reinforced": "{actor} reinforces their armor spikes with the {trophy} (+1 {type}).",
+        "Plain": "{actor} prepares their armor spikes without a trophy."
+      }
     }
   }
 }

@@ -32,6 +32,8 @@ export const hasFeat = (actor, slug) => actor.itemTypes.feat.some((f) => f.slug 
 export const hasSpecializedArsenal = (actor) => toolSpecialized(actor, "bloodseeking-blade");
 
 export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials", "consecrated-panoply", "warded-mail"];
+/** Secondary tools granted by class feats, with the name shown in the Arsenal. */
+export const SECONDARY_TOOLS = { "spiked-surcoat": "Spikes.ToolName" };
 
 /** Slayer's Arsenal pick first, then the Expanded Arsenal pick, then tools from feats or elsewhere. */
 const TOOL_ORDER = ["slayers-arsenal", "expanded-arsenal"];
@@ -42,11 +44,15 @@ function toolRank(feat) {
 
 /** Every signature tool the Slayer has (a second one arrives with Expanded Arsenal at 11th level). */
 export function signatureTools(actor) {
-  return actor.itemTypes.feat
+  const signature = actor.itemTypes.feat
     .filter((f) => f.system.traits.otherTags?.includes("slayer-signature-tool") || SUPPORTED_TOOLS.includes(f.slug))
     .filter((f) => f.system.category === "classfeature")
     .sort((a, b) => toolRank(a) - toolRank(b))
-    .map((feat) => ({ feat, slug: feat.slug, supported: SUPPORTED_TOOLS.includes(feat.slug) }));
+    .map((feat) => ({ feat, slug: feat.slug, label: feat.name, supported: SUPPORTED_TOOLS.includes(feat.slug) }));
+  const secondary = actor.itemTypes.feat
+    .filter((f) => f.slug in SECONDARY_TOOLS)
+    .map((feat) => ({ feat, slug: feat.slug, label: localize(SECONDARY_TOOLS[feat.slug]), supported: true }));
+  return [...signature, ...secondary];
 }
 
 /** @deprecated use signatureTools */
@@ -159,7 +165,7 @@ export async function reinforce(actor, { weaponId, trophyId, damageType, damageT
 
 export async function unlock(actor, reason) {
   const arsenal = getArsenal(actor);
-  const others = ["vials", "panoply", "warded"].map((key) => [key, actor.getFlag(MODULE_ID, key)]).filter(([, f]) => f?.locked);
+  const others = ["vials", "panoply", "warded", "spikes"].map((key) => [key, actor.getFlag(MODULE_ID, key)]).filter(([, f]) => f?.locked);
   if (!arsenal.locked && !others.length) return;
   if (arsenal.locked) await setArsenal(actor, { locked: false });
   for (const [key, flag] of others) await actor.setFlag(MODULE_ID, key, { ...flag, locked: false });
