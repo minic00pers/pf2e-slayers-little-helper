@@ -33,11 +33,19 @@ export const hasSpecializedArsenal = (actor) => toolSpecialized(actor, "bloodsee
 
 export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials", "consecrated-panoply", "warded-mail"];
 
+/** Slayer's Arsenal pick first, then the Expanded Arsenal pick, then tools from feats or elsewhere. */
+const TOOL_ORDER = ["slayers-arsenal", "expanded-arsenal"];
+function toolRank(feat) {
+  const index = TOOL_ORDER.indexOf(feat.grantedBy?.slug);
+  return index === -1 ? TOOL_ORDER.length : index;
+}
+
 /** Every signature tool the Slayer has (a second one arrives with Expanded Arsenal at 11th level). */
 export function signatureTools(actor) {
   return actor.itemTypes.feat
     .filter((f) => f.system.traits.otherTags?.includes("slayer-signature-tool") || SUPPORTED_TOOLS.includes(f.slug))
     .filter((f) => f.system.category === "classfeature")
+    .sort((a, b) => toolRank(a) - toolRank(b))
     .map((feat) => ({ feat, slug: feat.slug, supported: SUPPORTED_TOOLS.includes(feat.slug) }));
 }
 
