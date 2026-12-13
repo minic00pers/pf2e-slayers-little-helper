@@ -267,6 +267,33 @@
         "Reinforced": "{actor} fills their catalyzing flask with {elixir}, reinforced with the {trophy}.",
         "Plain": "{actor} fills their catalyzing flask with {elixir}."
       }
+    },
+    "Insight": {
+      "ToolName": "Share Insight",
+      "Benefit": {
+        "Label": "Daily benefit",
+        "bloodseeking-blade": "Bloodseeking Blade: ignore 3 of the quarry's resistance",
+        "chymists-vials": "Chymist's Vials: low-light vision or darkvision",
+        "consecrated-panoply": "Consecrated Panoply: +1 saves vs the quarry",
+        "warded-mail": "Warded Mail: resistance 5 vs the quarry"
+      },
+      "Help": "The benefit allies within 30 feet get for 1 minute when you Share Insight. Only benefits for signature tools you have are listed.",
+      "Button": "Share with allies within 30 ft ({benefit})",
+      "BladeNote": "Share Insight: ignore 3 points of the quarry's resistance to this damage (applied automatically).",
+      "EffectName": "Effect: Share Insight",
+      "NoBenefit": "{actor} hasn't picked a Share Insight benefit; Reinforce it in the Arsenal.",
+      "NoAllies": "No allies are within 30 feet of {actor}.",
+      "NoQuarry": "{actor} has no marked quarry on this scene, so the quarry benefits won't apply.",
+      "NoGM": "A GM must be logged in to give effects to allies you don't own.",
+      "Error": {
+        "Benefit": "Pick a Share Insight benefit for one of your signature tools."
+      },
+      "Chat": {
+        "Reinforced": "{actor} prepares to share insight: {benefit}.",
+        "Shared": "{actor} shares insight ({benefit}) with {allies} for 1 minute.",
+        "Quarry": "Quarry: {quarry}.",
+        "VialsSense": "They can also detect {quarry} as a precise sense within 30 feet (not automated)."
+      }
     }
   }
 }

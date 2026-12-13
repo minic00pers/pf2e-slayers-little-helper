@@ -18,6 +18,7 @@ import {
 import { PAIRED_TAG, SHARED, eligiblePaired, getPaired, pairedDamageType, pairedTrophy, pairedWeapon, reinforcePaired } from "./paired.js";
 import { OIL_TAG, getOil, oilTrophy, reinforceOil } from "./spirit-oil.js";
 import { FLASK_TAG, elixirChoices, flaskItem, flaskTrophy, getFlask, loadElixirs, reinforceFlask } from "./catalyzing-flask.js";
+import { benefitChoices, benefitLabel, getInsight, reinforceInsight } from "./share-insight.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -287,6 +288,20 @@ function flaskEditView(actor) {
   ].join("");
 }
 
+function insightLockedView(actor) {
+  const { benefit } = getInsight(actor);
+  return valueRow(localize("Insight.Benefit.Label"), benefit ? benefitLabel(benefit) : "—");
+}
+
+function insightEditView(actor) {
+  const { benefit } = getInsight(actor);
+  const choices = benefitChoices(actor);
+  return [
+    controlRow(localize("Insight.Benefit.Label"), `<select name="benefit">${choices.map((b) => option(b, benefitLabel(b), b === benefit)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Insight.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -348,6 +363,12 @@ const SIMPLE_TOOLS = {
     lockedView: flaskLockedView,
     editView: flaskEditView,
     reinforce: (actor, value) => reinforceFlask(actor, { elixirUuid: value("elixirUuid"), trophyId: value("trophyId") }),
+  },
+  "share-insight": {
+    locked: (actor) => getInsight(actor).locked,
+    lockedView: insightLockedView,
+    editView: insightEditView,
+    reinforce: (actor, value) => reinforceInsight(actor, { benefit: value("benefit") }),
   },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,

@@ -17,6 +17,7 @@ import { registerHonedStrike } from "./honed-strike.js";
 import { registerSpiritOil, applySpiritOil } from "./spirit-oil.js";
 import { shiftingCombination } from "./shifting-combination.js";
 import { registerCatalyzingFlask, reinforceFlask } from "./catalyzing-flask.js";
+import { registerShareInsight, reinforceInsight, shareInsight } from "./share-insight.js";
 
 registerArsenalPanel();
 registerBloodseeking();
@@ -29,6 +30,7 @@ registerPaired();
 registerHonedStrike();
 registerSpiritOil();
 registerCatalyzingFlask();
+registerShareInsight();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -80,6 +82,8 @@ Hooks.once("ready", () => {
     applySpiritOil,
     shiftingCombination,
     reinforceFlask,
+    reinforceInsight,
+    shareInsight,
   };
 });
 
