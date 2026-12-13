@@ -50,7 +50,7 @@ export async function syncShiftingHunt(actor, { weapon, damageType, damageTypeAl
       selectors: ["strike-damage"],
       slug: "bloody-fuller",
       value: damageTypeAlt,
-      predicate: [`item:tag:${BLADE_TAG}`, ...config.altPredicate],
+      predicate: [`item:tag:${BLADE_TAG}`, `item:id:${weapon.id}`, ...config.altPredicate],
     },
   ];
   const data = {

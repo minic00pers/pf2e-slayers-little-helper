@@ -185,6 +185,25 @@
         "Reinforced": "{actor} reinforces their armor spikes with the {trophy} (+1 {type}).",
         "Plain": "{actor} prepares their armor spikes without a trophy."
       }
+    },
+    "Paired": {
+      "ToolName": "Paired Bloodseeker",
+      "SharedTrophy": "Blade's trophy ({trophy})",
+      "SharedNone": "Blade's trophy (none yet)",
+      "NoWeapon": "No one-handed simple or martial weapon",
+      "NoType": "no extra damage",
+      "Help": "The paired weapon gets Bloody Fuller with d4s (when your blade is reinforced with a trophy), Honed Strike and the blade's other benefits. Use the blade's trophy or attach its own, and pick its damage type.",
+      "Error": {
+        "Weapon": "Pick a one-handed simple or martial weapon other than your blade.",
+        "NoEffect": "The playtest module's Effect: Paired Bloodseeker wasn't found."
+      },
+      "Chat": {
+        "Reinforced": "{actor} readies {weapon} as their paired bloodseeker (Bloody Fuller: {type}, d4)."
+      },
+      "Weapon": "Paired weapon"
+    },
+    "Honed": {
+      "Label": "Honed Strike with:"
     }
   }
 }

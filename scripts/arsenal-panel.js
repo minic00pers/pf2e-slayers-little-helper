@@ -14,6 +14,7 @@ import {
 import {
   WARDED_TAG, eligibleArmor, getWarded, hasSpecialized, plateValue, reinforceWarded, reinforcedValue, wardedArmor, wardedTrophy,
 } from "./warded.js";
+import { PAIRED_TAG, SHARED, eligiblePaired, getPaired, pairedDamageType, pairedTrophy, pairedWeapon, reinforcePaired } from "./paired.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -48,7 +49,7 @@ function lockedView(actor, arsenal) {
 function editView(actor, arsenal) {
   const weapons = eligibleWeapons(actor);
   const trophies = attachableTrophies(actor);  // blade
-  const selectedWeapon = actor.items.get(arsenal.weaponId) ?? weapons.find((w) => w.system.traits.otherTags?.includes("bloodseeking-blade")) ?? weapons[0];
+  const selectedWeapon = actor.items.get(arsenal.weaponId) ?? weapons.find((w) => w._source.system.traits.otherTags?.includes("bloodseeking-blade")) ?? weapons[0];
   const selectedTrophy = actor.items.get(arsenal.trophyId) ?? null;
   const trophyTypes = selectedTrophy ? getTrophyData(selectedTrophy).damageTypes : [];
   const shifting = canShift(actor, selectedWeapon);
@@ -181,6 +182,41 @@ function wardedEditView(actor) {
   ].join("");
 }
 
+function pairedLockedView(actor) {
+  const paired = getPaired(actor);
+  const trophy = pairedTrophy(actor);
+  const type = pairedDamageType(actor);
+  const shared = paired.trophyId === SHARED;
+  return [
+    valueRow(localize("Paired.Weapon"), pairedWeapon(actor)?.name ?? "—"),
+    valueRow(localize("Arsenal.Trophy"), trophy ? (shared ? localize("Paired.SharedTrophy", { trophy: trophy.name }) : trophy.name) : localize("Arsenal.NoTrophy")),
+    valueRow(localize("Arsenal.BloodyFuller"), type ? `${dmgLabel(type)} (d4)` : "—"),
+  ].join("");
+}
+
+function pairedEditView(actor) {
+  const paired = getPaired(actor);
+  const weapons = eligiblePaired(actor);
+  const current = pairedWeapon(actor) ?? weapons[0];
+  const blade = pairedTrophy(actor, SHARED);
+  const own = attachableTrophies(actor, PAIRED_TAG);
+  const trophy = pairedTrophy(actor);
+  const types = trophy ? getTrophyData(trophy).damageTypes : [];
+  const type = pairedDamageType(actor);
+  const trophyOptions = [
+    option(SHARED, blade ? localize("Paired.SharedTrophy", { trophy: blade.name }) : localize("Paired.SharedNone"), paired.trophyId === SHARED),
+    ...own.map((t) => option(t.id, t.name, t.id === paired.trophyId)),
+  ].join("");
+  return [
+    controlRow(localize("Paired.Weapon"), weapons.length
+      ? `<select name="weaponId">${weapons.map((w) => option(w.id, w.name, w.id === current?.id)).join("")}</select>`
+      : `<span class="slh-arsenal__value">${esc(localize("Paired.NoWeapon"))}</span>`),
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${trophyOptions}</select>`),
+    controlRow(localize("Arsenal.BloodyFuller"), `<select name="damageType" ${trophy ? "" : "disabled"}>${types.map((t) => option(t, dmgLabel(t), t === type)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Paired.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -225,6 +261,12 @@ const SIMPLE_TOOLS = {
     reinforce: (actor, value) =>
       reinforceWarded(actor, { armorId: value("armorId"), trophyId: value("trophyId"), damageType: value("damageType") }),
   },
+  "paired-bloodseeker": {
+    locked: (actor) => getPaired(actor).locked,
+    lockedView: pairedLockedView,
+    editView: pairedEditView,
+    reinforce: (actor, value) => reinforcePaired(actor, { weaponId: value("weaponId"), trophyId: value("trophyId"), damageType: value("damageType") }),
+  },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,
     lockedView: spikesLockedView,
@@ -264,7 +306,8 @@ function toolBlock(actor, tool, editable) {
     const typeSelect = block.querySelector("[name=damageType]");
     if (typeSelect)
       block.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
-        const trophy = actor.items.get(ev.currentTarget.value);
+        const id = ev.currentTarget.value;
+        const trophy = id === SHARED ? pairedTrophy(actor, SHARED) : actor.items.get(id);
         const types = trophy ? getTrophyData(trophy).damageTypes : [];
         typeSelect.innerHTML = types.map((t) => option(t, dmgLabel(t), false)).join("");
         typeSelect.disabled = !trophy;

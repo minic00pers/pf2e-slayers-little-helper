@@ -12,6 +12,8 @@ import { reinforceWarded } from "./warded.js";
 import { registerQuarryMirror } from "./quarry.js";
 import { registerArmoredShelter } from "./armored-shelter.js";
 import { registerSpikes, reinforceSpikes } from "./spikes.js";
+import { registerPaired, reinforcePaired } from "./paired.js";
+import { registerHonedStrike } from "./honed-strike.js";
 
 registerArsenalPanel();
 registerBloodseeking();
@@ -20,6 +22,8 @@ registerHuntingSpike();
 registerQuarryMirror();
 registerArmoredShelter();
 registerSpikes();
+registerPaired();
+registerHonedStrike();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -67,6 +71,7 @@ Hooks.once("ready", () => {
     reinforcePanoply,
     reinforceWarded,
     reinforceSpikes,
+    reinforcePaired,
   };
 });
 
