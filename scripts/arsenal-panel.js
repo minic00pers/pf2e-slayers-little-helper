@@ -20,6 +20,7 @@ import { OIL_TAG, getOil, oilTrophy, reinforceOil } from "./spirit-oil.js";
 import { FLASK_TAG, elixirChoices, flaskItem, flaskTrophy, getFlask, loadElixirs, reinforceFlask } from "./catalyzing-flask.js";
 import { benefitChoices, benefitLabel, getInsight, reinforceInsight } from "./share-insight.js";
 import { LENSES_TAG, getLenses, lensesTrophy, reinforceLenses, traitLabels } from "./lenses.js";
+import { PHIAL_TAG, bleedDice, getPhial, phialTrophy, phialTypes, reinforcePhial } from "./phial.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -323,6 +324,28 @@ function lensesEditView(actor) {
   ].join("");
 }
 
+function phialLockedView(actor) {
+  const phial = getPhial(actor);
+  const trophy = phialTrophy(actor);
+  const extra = trophy && phial.damageType ? ` + 1d6 ${dmgLabel(phial.damageType)}` : "";
+  return [
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Phial.Damage"), `${bleedDice(actor)}d6 ${dmgLabel("bleed")}${extra}`),
+  ].join("");
+}
+
+function phialEditView(actor) {
+  const phial = getPhial(actor);
+  const trophy = phialTrophy(actor);
+  const trophies = attachableTrophies(actor, PHIAL_TAG);
+  const types = phialTypes(trophy);
+  return [
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies.map((t) => option(t.id, t.name, t.id === trophy?.id)).join("")}</select>`),
+    controlRow(localize("Phial.ExtraType"), `<select name="damageType" ${trophy ? "" : "disabled"}>${types.map((t) => option(t, dmgLabel(t), t === phial.damageType)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Phial.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -397,6 +420,12 @@ const SIMPLE_TOOLS = {
     editView: lensesEditView,
     reinforce: (actor, value) => reinforceLenses(actor, { trophyId: value("trophyId") }),
   },
+  "arm-bloodburst-phial": {
+    locked: (actor) => getPhial(actor).locked,
+    lockedView: phialLockedView,
+    editView: phialEditView,
+    reinforce: (actor, value) => reinforcePhial(actor, { trophyId: value("trophyId"), damageType: value("damageType") }),
+  },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,
     lockedView: spikesLockedView,
@@ -440,7 +469,7 @@ function toolBlock(actor, tool, editable) {
       block.querySelector("[name=trophyId]")?.addEventListener("change", (ev) => {
         const id = ev.currentTarget.value;
         const trophy = id === SHARED ? pairedTrophy(actor, SHARED) : actor.items.get(id);
-        const types = trophy ? getTrophyData(trophy).damageTypes : [];
+        const types = tool.slug === PHIAL_TAG ? phialTypes(trophy) : trophy ? getTrophyData(trophy).damageTypes : [];
         typeSelect.innerHTML = types.map((t) => option(t, dmgLabel(t), false)).join("");
         typeSelect.disabled = !trophy;
       });

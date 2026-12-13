@@ -307,6 +307,31 @@
         "Reinforced": "{actor} reinforces their spectral lenses with the {trophy} ({traits}).",
         "Plain": "{actor} prepares their spectral lenses without a trophy."
       }
+    },
+    "Phial": {
+      "ToolName": "Bloodburst Phial",
+      "Damage": "Phial damage",
+      "ExtraType": "Extra damage type",
+      "Help": "Use Arm Bloodburst Phial, then pick a held weapon on its chat card to load the phial (the weapon's next Strike this turn gains splash, persistent bleed and bleed splash), or arm it as a bomb in a free hand. With a trophy, it also deals 1d6 and 1 splash of one of the trophy's non-physical damage types.",
+      "LoadInto": "Load into:",
+      "OrBomb": "Or:",
+      "ArmBomb": "Arm as a bomb",
+      "NoWeapon": "no held weapon",
+      "NoHand": "{actor} needs a free hand to arm the phial as a bomb.",
+      "NoBase": "The PF2e equipment compendium's Acid Flask (Lesser) wasn't found, so the bomb couldn't be made.",
+      "LoadedName": "Bloodburst Phial ({weapon})",
+      "LoadedDescription": "Managed by Slayer's Little Helper. The weapon's next Strike this turn gains the splash trait and deals an additional {dice}d6 persistent bleed damage and 12 bleed splash damage (you are immune to the splash). Ends after that weapon's damage roll or at the end of your turn.",
+      "BombName": "Bloodburst Phial (bomb)",
+      "BombDescription": "Managed by Slayer's Little Helper. Strike with it once before the end of your turn. You are immune to its splash damage. Removed at the end of your turn if unused.",
+      "Error": {
+        "Type": "Pick one of the trophy's non-physical damage types."
+      },
+      "Chat": {
+        "Reinforced": "{actor} reinforces their bloodburst phial with the {trophy} (+1d6 {type}).",
+        "Plain": "{actor} prepares their bloodburst phial without a trophy."
+      },
+      "SplashNote": "Splash: the target and each creature within 5 feet take 12 persistent bleed damage. You're immune.",
+      "SplashNoteTyped": "Splash: the target and each creature within 5 feet take 12 persistent bleed and 1 {type} damage. You're immune."
     }
   }
 }
