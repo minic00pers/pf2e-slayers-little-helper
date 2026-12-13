@@ -17,6 +17,7 @@ import {
 } from "./warded.js";
 import { PAIRED_TAG, SHARED, eligiblePaired, getPaired, pairedDamageType, pairedTrophy, pairedWeapon, reinforcePaired } from "./paired.js";
 import { OIL_TAG, getOil, oilTrophy, reinforceOil } from "./spirit-oil.js";
+import { FLASK_TAG, elixirChoices, flaskItem, flaskTrophy, getFlask, loadElixirs, reinforceFlask } from "./catalyzing-flask.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -252,6 +253,40 @@ function oilEditView(actor) {
   ].join("");
 }
 
+function flaskLockedView(actor) {
+  const item = flaskItem(actor);
+  const trophy = flaskTrophy(actor);
+  const uses = item ? `${item.system.uses.value}/${item.system.uses.max}` : localize("Flask.Empty");
+  return [
+    valueRow(localize("Flask.Elixir"), fromUuidSync(getFlask(actor).elixirUuid)?.name ?? "—"),
+    valueRow(localize("Flask.Uses"), uses),
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Flask.Bonus"), trophy ? localize("Flask.BonusValue") : "—"),
+  ].join("");
+}
+
+function flaskEditView(actor) {
+  const flask = getFlask(actor);
+  const trophy = flaskTrophy(actor);
+  const trophies = attachableTrophies(actor, FLASK_TAG);
+  const elixirs = elixirChoices(actor);
+  if (!elixirs) loadElixirs().then(() => actor.sheet?.render());
+  const byLevel = Object.groupBy(elixirs ?? [], (e) => e.level);
+  const elixirSelect = elixirs
+    ? `<select name="elixirUuid">${Object.entries(byLevel)
+        .sort(([a], [b]) => Number(b) - Number(a))
+        .map(([level, list]) => `<optgroup label="${esc(localize("Flask.Level", { level }))}">${list
+          .map((e) => option(e.uuid, e.rarity === "common" ? e.name : `${e.name} (${game.i18n.localize(CONFIG.PF2E.rarityTraits[e.rarity] ?? e.rarity)})`, e.uuid === flask.elixirUuid))
+          .join("")}</optgroup>`)
+        .join("")}</select>`
+    : `<span class="slh-arsenal__value">${esc(localize("Flask.Loading"))}</span>`;
+  return [
+    controlRow(localize("Flask.Elixir"), elixirSelect),
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies.map((t) => option(t.id, t.name, t.id === trophy?.id)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Flask.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -307,6 +342,12 @@ const SIMPLE_TOOLS = {
     lockedView: oilLockedView,
     editView: oilEditView,
     reinforce: (actor, value) => reinforceOil(actor, { trophyId: value("trophyId"), damageType: value("damageType") }),
+  },
+  "catalyzing-flask": {
+    locked: (actor) => getFlask(actor).locked,
+    lockedView: flaskLockedView,
+    editView: flaskEditView,
+    reinforce: (actor, value) => reinforceFlask(actor, { elixirUuid: value("elixirUuid"), trophyId: value("trophyId") }),
   },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,

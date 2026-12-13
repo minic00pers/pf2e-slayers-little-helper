@@ -246,6 +246,27 @@
       "Error": "Shifting Combination failed; see the console for details.",
       "Melee": "Melee",
       "Ranged": "Ranged"
+    },
+    "Flask": {
+      "ToolName": "Catalyzing Flask",
+      "Elixir": "Elixir",
+      "Uses": "Uses left",
+      "Empty": "empty (Reinforce to refill)",
+      "Bonus": "After drinking",
+      "BonusValue": "+1 status to a save of your choice (1 min)",
+      "Level": "Level {level}",
+      "Loading": "Loading elixirs…",
+      "ItemName": "Catalyzing Flask: {elixir}",
+      "Help": "Pick any alchemical elixir of your level or lower. The flask holds 2 doses; Reinforce again to swap the elixir and refill it. With a trophy, drinking it lets you pick Fortitude, Reflex or Will for a +1 status bonus for 1 minute.",
+      "NoEffect": "The playtest module's Effect: Catalyzing Flask (Reinforced) wasn't found.",
+      "Error": {
+        "NoElixir": "Pick an elixir for the catalyzing flask.",
+        "Level": "{name} is above your level."
+      },
+      "Chat": {
+        "Reinforced": "{actor} fills their catalyzing flask with {elixir}, reinforced with the {trophy}.",
+        "Plain": "{actor} fills their catalyzing flask with {elixir}."
+      }
     }
   }
 }
