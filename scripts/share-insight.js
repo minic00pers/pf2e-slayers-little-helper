@@ -45,9 +45,9 @@ export async function reinforceInsight(actor, { benefit }) {
   });
 }
 
-/** The Slayer's quarry token on the current scene, if any. */
-function quarryToken(actor) {
-  return canvas.scene?.tokens.find((t) => t.actor !== actor && isMarkedQuarry(actor, t)) ?? null;
+/** The Slayer's quarry tokens on the current scene (two with Double Quarry). */
+function quarryTokens(actor) {
+  return canvas.scene?.tokens.filter((t) => t.actor !== actor && isMarkedQuarry(actor, t)) ?? [];
 }
 
 /** Allies (same alliance, not the Slayer) whose tokens are within 30 feet of the Slayer's token. */
@@ -64,9 +64,9 @@ export function alliesInRange(actor) {
 }
 
 /** Rules for the chosen benefit. */
-function benefitRules(benefit, ally, quarryUuid) {
+function benefitRules(benefit, ally, quarryUuids) {
   const rules = [{ key: "RollOption", option: `share-insight:${benefit}` }];
-  if (quarryUuid) rules.push({ key: "TokenMark", slug: MARK, uuid: quarryUuid });
+  for (const uuid of quarryUuids) rules.push({ key: "TokenMark", slug: MARK, uuid });
   const vsQuarry = [`origin:mark:${MARK}`];
   switch (benefit) {
     case "bloodseeking-blade":
@@ -95,14 +95,14 @@ function benefitRules(benefit, ally, quarryUuid) {
 }
 
 /** Builds the per-ally effect sources. */
-async function effectSources(slayer, benefit, allies, quarryUuid) {
+async function effectSources(slayer, benefit, allies, quarryUuids) {
   const source = await fromUuid(EFFECT_UUID);
   const base = source?.toObject() ?? { type: "effect", name: localize("Insight.EffectName"), img: "icons/magic/perception/eye-ringed-glow-yellow.webp", system: {} };
   delete base._id;
   return allies.map((ally) => {
     const data = foundry.utils.deepClone(base);
     data.name = `${data.name} (${benefitLabel(benefit)})`;
-    data.system.rules = benefitRules(benefit, ally, quarryUuid);
+    data.system.rules = benefitRules(benefit, ally, quarryUuids);
     data.system.duration = { value: 1, unit: "minutes", expiry: "turn-start", sustained: false };
     data.system.context = {
       origin: { actor: slayer.uuid, token: slayer.getActiveTokens(true, true)[0]?.uuid ?? null, item: null, spellcasting: null, rollOptions: [] },
@@ -110,7 +110,7 @@ async function effectSources(slayer, benefit, allies, quarryUuid) {
       roll: null,
     };
     data.flags = foundry.utils.mergeObject(data.flags ?? {}, {
-      [MODULE_ID]: { [EFFECT_FLAG]: { benefit, slayer: slayer.uuid, quarry: quarryUuid } },
+      [MODULE_ID]: { [EFFECT_FLAG]: { benefit, slayer: slayer.uuid, quarries: quarryUuids } },
     });
     return { actorUuid: ally.uuid, data };
   });
@@ -134,10 +134,10 @@ export async function shareInsight(actor) {
   if (!benefit) return ui.notifications.warn(localize("Insight.NoBenefit", { actor: actor.name }));
   const allies = alliesInRange(actor).map((t) => t.actor);
   if (!allies.length) return ui.notifications.warn(localize("Insight.NoAllies", { actor: actor.name }));
-  const quarry = quarryToken(actor);
-  if (!quarry && benefit !== "chymists-vials") ui.notifications.warn(localize("Insight.NoQuarry", { actor: actor.name }));
+  const quarries = quarryTokens(actor);
+  if (!quarries.length && benefit !== "chymists-vials") ui.notifications.warn(localize("Insight.NoQuarry", { actor: actor.name }));
 
-  const entries = await effectSources(actor, benefit, allies, quarry?.uuid ?? null);
+  const entries = await effectSources(actor, benefit, allies, quarries.map((t) => t.uuid));
   if (allies.every((a) => a.isOwner)) await createEffects(entries);
   else if (game.users.activeGM) game.socket.emit(SOCKET, { type: "shareInsight", entries });
   else return ui.notifications.warn(localize("Insight.NoGM"));
@@ -148,7 +148,7 @@ export async function shareInsight(actor) {
       actor: actor.name,
       benefit: benefitLabel(benefit),
       allies: allies.map((a) => esc(a.name)).join(", "),
-    })}</p>${quarry ? `<p>${localize(benefit === "chymists-vials" ? "Insight.Chat.VialsSense" : "Insight.Chat.Quarry", { quarry: esc(quarry.name) })}</p>` : ""}`,
+    })}</p>${quarries.length ? `<p>${localize(benefit === "chymists-vials" ? "Insight.Chat.VialsSense" : "Insight.Chat.Quarry", { quarry: quarries.map((t) => esc(t.name)).join(", ") })}</p>` : ""}`,
   });
 }
 
@@ -158,11 +158,12 @@ function onPreCreateChatMessage(message) {
   const actor = message.actor;
   const effect = actor?.itemTypes?.effect?.find((e) => e.getFlag(MODULE_ID, EFFECT_FLAG)?.benefit === "bloodseeking-blade");
   if (!effect) return;
-  const quarry = effect.getFlag(MODULE_ID, EFFECT_FLAG).quarry;
+  const flag = effect.getFlag(MODULE_ID, EFFECT_FLAG);
+  const quarries = flag.quarries ?? [flag.quarry].filter(Boolean);
   const target = message.flags.pf2e?.context?.target?.token;
-  if (!quarry || target !== quarry) return;
+  if (!target || !quarries.includes(target)) return;
   if (message.rolls.some((r) => r.options?.[MODULE_ID]?.ignoreResistance)) return; // a Slayer's own blade
-  const ignore = { amount: 3, allTypes: true, targetToken: quarry };
+  const ignore = { amount: 3, allTypes: true, targetToken: target };
   const rolls = message.rolls.map((roll) => {
     roll.options[MODULE_ID] = { ignoreResistance: ignore };
     return JSON.stringify(roll.toJSON());
