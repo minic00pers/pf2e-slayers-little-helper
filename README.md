@@ -50,3 +50,6 @@ Requires the PF2e system, the PF2e Playtest Data module (pf2e-playtest-data) and
 
 ## Releasing
 Bump `version` in module.json, then push a tag `vX.Y.Z` (`git tag v0.3.0 && git push origin v0.3.0`). The Release workflow creates the GitHub release, builds the packs and attaches `module.zip` and `module.json`.
+
+## License
+The code is released under the MIT License (see LICENSE). This module includes no rules text; the Slayer's class data comes from the PF2e Playtest Data module. It is not affiliated with or endorsed by Paizo Inc. Pathfinder is a trademark of Paizo Inc.

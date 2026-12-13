@@ -3,6 +3,7 @@
   "title": "PF2e Slayer's Little Helper",
   "description": "Automations for the Slayer class from the Pathfinder 2e Risks & Rewards playtest.",
   "version": "0.2.0",
+  "license": "LICENSE",
   "authors": [
     {
       "name": "minic00pers",

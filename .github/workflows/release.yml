@@ -53,4 +53,5 @@ jobs:
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "$TAG" --notes-file .github/release-notes.md
-          gh release upload "$TAG" module.zip module.json --clobber
+          gh release upload "$TAG" module.zip --clobber
+          gh release upload "$TAG" module.json --clobber
