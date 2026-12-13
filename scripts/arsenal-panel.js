@@ -11,6 +11,7 @@ import {
   PANOPLY_TAG, SANCTIFICATIONS, getPanoply, materialChoices, materialLabel, panoplyTrophy, reinforcePanoply,
   sanctificationLabel, spikeRunes,
 } from "./panoply.js";
+import { SPIKE_FORMS, expansiveFeat, formLabel, setSpikeForm, spikeForm } from "./hunting-spike.js";
 import {
   WARDED_TAG, eligibleArmor, getWarded, hasSpecialized, plateValue, reinforceWarded, reinforcedValue, wardedArmor, wardedTrophy,
 } from "./warded.js";
@@ -126,6 +127,16 @@ function charmsText(trophy) {
   ].filter(Boolean).join("; ");
 }
 
+/** Expansive Panoply: the spike form can change at any time, so it isn't locked by Reinforce. */
+function formRow(actor) {
+  if (!expansiveFeat(actor)) return "";
+  const form = spikeForm(actor);
+  const control = actor.isOwner
+    ? `<select name="spikeForm" data-slh-live>${SPIKE_FORMS.map((f) => option(f, formLabel(f), f === form)).join("")}</select>`
+    : esc(formLabel(form));
+  return controlRow(localize("Spike.Form"), control);
+}
+
 function panoplyLockedView(actor) {
   const panoply = getPanoply(actor);
   const trophy = panoplyTrophy(actor);
@@ -135,7 +146,8 @@ function panoplyLockedView(actor) {
     valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
     valueRow(localize("Panoply.Charms"), charmsText(trophy)),
     valueRow(localize("Panoply.Sanctification"), spikes),
-    runes ? valueRow(localize("Panoply.Runes"), localize("Panoply.RunesValue", runes)) : "",
+    runes ? valueRow(localize("Panoply.Runes"), localize("Panoply.RunesValue", { ...runes, form: formLabel(spikeForm(actor)).toLowerCase() })) : "",
+    formRow(actor),
   ].join("");
 }
 
@@ -146,6 +158,7 @@ function panoplyEditView(actor) {
   const materials = materialChoices(actor);
   return [
     controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !current)}${trophies.map((t) => option(t.id, t.name, t.id === current?.id)).join("")}</select>`),
+    formRow(actor),
     controlRow(localize("Panoply.Sanctification"), `<select name="sanctification">${SANCTIFICATIONS.map((v) => option(v, sanctificationLabel(v), v === panoply.sanctification)).join("")}</select>`),
     materials.length
       ? controlRow(localize("Panoply.Material"), `<select name="material">${materials.map((m) => option(m, materialLabel(m), m === panoply.material)).join("")}</select>`)
@@ -328,6 +341,8 @@ function toolBlock(actor, tool, editable) {
 
   const value = (n) => block.querySelector(`[name=${n}]`)?.value || null;
   block.querySelector("[data-slh=unlock]")?.addEventListener("click", () => unlock(actor, "GM"));
+
+  block.querySelector("[name=spikeForm]")?.addEventListener("change", (ev) => setSpikeForm(actor, ev.currentTarget.value));
 
   if (!isBlade) {
     // Tools with a trophy damage-type choice refresh it when the trophy changes.

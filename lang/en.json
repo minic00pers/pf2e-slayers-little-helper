@@ -124,7 +124,7 @@
       "Sanctification": "Hunting spikes",
       "Material": "Spike material",
       "Runes": "Spike runes",
-      "RunesValue": "+{potency} {striking} dagger",
+      "RunesValue": "+{potency} {striking} {form}",
       "Charms": "Safeguard Charms",
       "CharmsQuarry": "+1 status to saves vs your quarry",
       "CharmsTrophy": "+1 vs {traits}",
@@ -142,7 +142,8 @@
       "Melee": "Melee",
       "Thrown": "Thrown ({range} ft)",
       "NoHand": "{actor} needs a free hand to draw a hunting spike.",
-      "NoStrike": "No Hunting Spike strike found on this character."
+      "NoStrike": "No Hunting Spike strike found on this character.",
+      "Form": "Spike form"
     },
     "Warded": {
       "Armor": "Armor",

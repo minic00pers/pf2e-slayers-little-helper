@@ -51,3 +51,5 @@ input.slh-add { width: 11em; }
 .slh-spike__row { display: flex; align-items: center; gap: 4px; }
 .slh-spike__row > span { flex: 0 0 7em; font-weight: bold; }
 .slh-spike__row button { flex: 1 1 0; height: 22px; padding: 0 4px; line-height: 20px; font-size: inherit; }
+.slh-spike__forms button { opacity: .6; }
+.slh-spike__forms button.active { opacity: 1; font-weight: bold; }
