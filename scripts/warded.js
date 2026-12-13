@@ -1,4 +1,4 @@
-import { MODULE_ID, localize } from "./constants.js";
+import { MODULE_ID, localize, toolSpecialized } from "./constants.js";
 import { getTrophyData } from "./trophies.js";
 
 export const WARDED_TAG = "warded-mail";
@@ -12,7 +12,7 @@ export function getWarded(actor) {
 export const setWarded = (actor, changes) => actor.setFlag(MODULE_ID, "warded", { ...getWarded(actor), ...changes });
 
 export const wardedFeat = (actor) => actor.itemTypes.feat.find((f) => f.slug === WARDED_TAG) ?? null;
-export const hasSpecialized = (actor) => actor.itemTypes.feat.some((f) => f.slug === "specialized-arsenal");
+export const hasSpecialized = (actor) => toolSpecialized(actor, WARDED_TAG);
 
 /** The armor the playtest rules treat as Warded Mail (their resistances check armor:id:<this>). */
 export function wardedArmor(actor) {

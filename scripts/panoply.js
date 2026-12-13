@@ -1,4 +1,4 @@
-import { MODULE_ID, localize } from "./constants.js";
+import { MODULE_ID, localize, toolSpecialized } from "./constants.js";
 import { getTrophyData } from "./trophies.js";
 
 export const PANOPLY_TAG = "consecrated-panoply";
@@ -20,7 +20,7 @@ export const spikeStrike = (actor) => actor.system.actions?.find((s) => s.slug =
 
 /** Materials offered by Specialized Arsenal: cold iron or silver from 7th level, adamantine from 19th. */
 export function materialChoices(actor) {
-  if (!actor.itemTypes.feat.some((f) => f.slug === "specialized-arsenal") || actor.level < 7) return [];
+  if (!toolSpecialized(actor, PANOPLY_TAG) || actor.level < 7) return [];
   return actor.level >= 19 ? ["cold-iron", "silver", "adamantine"] : ["cold-iron", "silver"];
 }
 

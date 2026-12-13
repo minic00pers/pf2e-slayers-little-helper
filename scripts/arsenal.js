@@ -1,4 +1,4 @@
-import { MODULE_ID, localize } from "./constants.js";
+import { MODULE_ID, localize, toolSpecialized } from "./constants.js";
 import { getTrophyData, getTrophies } from "./trophies.js";
 import { canShift, syncShiftingHunt } from "./shifting-hunt.js";
 
@@ -28,7 +28,8 @@ export async function setArsenal(actor, changes) {
 
 export const bladeFeat = (actor) => actor.itemTypes.feat.find((f) => f.slug === "bloodseeking-blade") ?? null;
 export const hasFeat = (actor, slug) => actor.itemTypes.feat.some((f) => f.slug === slug);
-export const hasSpecializedArsenal = (actor) => hasFeat(actor, "specialized-arsenal");
+/** Specialized Arsenal for the blade (not when the blade came from Expanded Arsenal). */
+export const hasSpecializedArsenal = (actor) => toolSpecialized(actor, "bloodseeking-blade");
 
 export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials", "consecrated-panoply", "warded-mail"];
 
