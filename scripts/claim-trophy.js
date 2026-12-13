@@ -1,6 +1,7 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { isAlreadyClaimed } from "./trophies.js";
 import { isMarkedQuarry } from "./quarry.js";
+import { isTemporaryQuarry } from "./quarry-limit.js";
 import { ClaimTrophyDialog } from "./claim-dialog.js";
 
 export const isSlayer = (actor) => actor?.type === "character" && actor.class?.slug === "slayer";
@@ -35,6 +36,7 @@ export function validateClaim(slayer) {
   const foe = tokenDoc.actor;
   if (!foe || foe === slayer) return warn("OneTarget");
   if (!isDead(foe, tokenDoc)) return warn("NotDead", { name: tokenDoc.name });
+  if (isTemporaryQuarry(slayer, tokenDoc)) return warn("TemporaryQuarry", { name: tokenDoc.name });
   if (!game.settings.get(MODULE_ID, "claimAnyCreature") && !isMarkedQuarry(slayer, tokenDoc))
     return warn("NotQuarry", { name: tokenDoc.name });
   if (isAlreadyClaimed(slayer, tokenDoc)) return warn("AlreadyClaimed", { name: tokenDoc.name });

@@ -48,7 +48,8 @@
         "OneTarget": "Target exactly one defeated creature.",
         "NotDead": "{name} isn't dead yet.",
         "NotQuarry": "{name} wasn't your quarry when it died.",
-        "AlreadyClaimed": "You already claimed a trophy from {name}."
+        "AlreadyClaimed": "You already claimed a trophy from {name}.",
+        "TemporaryQuarry": "{name} is a temporary quarry from Instant Enmity: you can't claim a trophy from it."
       },
       "Senses": "Senses",
       "SensesHint": "vision senses, for Chymist's Eye",
@@ -332,6 +333,20 @@
       },
       "SplashNote": "Splash: the target and each creature within 5 feet take 12 persistent bleed damage. You're immune.",
       "SplashNoteTyped": "Splash: the target and each creature within 5 feet take 12 persistent bleed and 1 {type} damage. You're immune."
+    },
+    "QuarryLimit": {
+      "Title": "Mark Quarry",
+      "PromptOne": "{actor} already has a quarry. Mark {name} instead? The current mark is removed.",
+      "PromptTwo": "{actor} already has two quarries (Double Quarry). Pick the one {name} replaces:",
+      "Replace": "Replace",
+      "Cancel": "Keep current",
+      "NoGM": "A GM must be logged in to change quarry marks on creatures you don't own.",
+      "OneTarget": "Target exactly one creature: the one that took the hostile action.",
+      "Wasted": "{name} is lower level than {actor}: Instant Enmity is wasted (it can be used again once 10 minutes have passed).",
+      "TempName": "Temporary Quarry: {name}",
+      "TempDescription": "Managed by Slayer's Little Helper (Instant Enmity). This creature is your quarry for 1 minute or until combat ends; your regular quarry returns afterward. You can't Claim a Trophy from it.",
+      "TempButton": "Make the target my temporary quarry",
+      "TempChat": "{actor} focuses the hunt on {name}: temporary quarry for 1 minute. The previous quarry returns afterward."
     }
   }
 }
