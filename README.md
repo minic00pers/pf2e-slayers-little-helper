@@ -5,7 +5,7 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 ## Requirements
 - Foundry VTT v13+ (tested on v14)
 - Pathfinder 2e system (tested on 8.7.2)
-- [pf2e-playtest-data](https://foundryvtt.com/) (provides the Slayer class)
+- [PF2e Playtest Data](https://foundryvtt.com/packages/pf2e-playtest-data) (provides the Slayer class). On Foundry v13, use version 7.0.1; its Risks & Rewards content is the same as 7.1's.
 - libWrapper
 
 ## Features
