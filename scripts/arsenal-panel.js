@@ -15,6 +15,7 @@ import {
   WARDED_TAG, eligibleArmor, getWarded, hasSpecialized, plateValue, reinforceWarded, reinforcedValue, wardedArmor, wardedTrophy,
 } from "./warded.js";
 import { PAIRED_TAG, SHARED, eligiblePaired, getPaired, pairedDamageType, pairedTrophy, pairedWeapon, reinforcePaired } from "./paired.js";
+import { OIL_TAG, getOil, oilTrophy, reinforceOil } from "./spirit-oil.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -217,6 +218,27 @@ function pairedEditView(actor) {
   ].join("");
 }
 
+function oilLockedView(actor) {
+  const oil = getOil(actor);
+  const trophy = oilTrophy(actor);
+  return [
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Oil.Persistent"), trophy && oil.damageType ? `1d4 ${dmgLabel(oil.damageType)}` : "—"),
+  ].join("");
+}
+
+function oilEditView(actor) {
+  const oil = getOil(actor);
+  const trophy = oilTrophy(actor);
+  const trophies = attachableTrophies(actor, OIL_TAG);
+  const types = trophy ? getTrophyData(trophy).damageTypes : [];
+  return [
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies.map((t) => option(t.id, t.name, t.id === trophy?.id)).join("")}</select>`),
+    controlRow(localize("Oil.Persistent"), `<select name="damageType" ${trophy ? "" : "disabled"}>${types.map((t) => option(t, dmgLabel(t), t === oil.damageType)).join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Oil.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -266,6 +288,12 @@ const SIMPLE_TOOLS = {
     lockedView: pairedLockedView,
     editView: pairedEditView,
     reinforce: (actor, value) => reinforcePaired(actor, { weaponId: value("weaponId"), trophyId: value("trophyId"), damageType: value("damageType") }),
+  },
+  "apply-spirit-oil": {
+    locked: (actor) => getOil(actor).locked,
+    lockedView: oilLockedView,
+    editView: oilEditView,
+    reinforce: (actor, value) => reinforceOil(actor, { trophyId: value("trophyId"), damageType: value("damageType") }),
   },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,

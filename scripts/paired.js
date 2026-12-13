@@ -63,13 +63,22 @@ async function syncPairedEffect(actor, weapon, damageType) {
   const data = source.toObject();
   delete data._id;
   // Pre-select the weapon so the ChoiceSet doesn't prompt.
-  data.system.rules = data.system.rules.map((r) => (r.key === "ChoiceSet" && r.flag === "weapon" ? { ...r, selection: weapon.id } : r));
+  // Its filter only allows simple or martial weapons, so narrow it to this weapon (which may be advanced
+  // with Peculiar Weaponry); the module already checked eligibility.
+  data.system.rules = data.system.rules.map((r) =>
+    r.key === "ChoiceSet" && r.flag === "weapon"
+      ? { ...r, selection: weapon.id, choices: { ...r.choices, predicate: [`item:id:${weapon.id}`] } }
+      : r,
+  );
   data.flags = foundry.utils.mergeObject(data.flags ?? {}, {
     pf2e: { rulesSelections: { weapon: weapon.id } },
     [MODULE_ID]: { paired: true },
   });
   data.system.duration = { value: -1, unit: "unlimited", expiry: null, sustained: false };
   data.system.tokenIcon = { show: false };
+  // Peculiar Weaponry: treat an advanced paired weapon as martial for proficiency, like the blade.
+  if (weapon.category === "advanced" && hasFeat(actor, "peculiar-weaponry"))
+    data.system.rules.push({ key: "MartialProficiency", slug: "paired-bloodseeker", definition: [`item:id:${weapon.id}`], sameAs: "martial", label: weapon.name });
   // Its own damage type, if it differs from the blade's.
   if (damageType && damageType !== getArsenal(actor).damageType)
     data.system.rules.push({

@@ -204,6 +204,18 @@
     },
     "Honed": {
       "Label": "Honed Strike with:"
+    },
+    "Oil": {
+      "ToolName": "Spirit Oil",
+      "Persistent": "Crit persistent damage",
+      "Help": "Apply Spirit Oil gives the weapon deadly d8 (or one step higher) for 1 minute. With a trophy, crits also deal 1d4 persistent damage of the type you pick.",
+      "ApplyTo": "Apply to:",
+      "NoHand": "{actor} needs a free hand to apply spirit oil.",
+      "NoEffect": "The playtest module's Effect: Apply Spirit Oil wasn't found.",
+      "Chat": {
+        "Reinforced": "{actor} reinforces their spirit oil with the {trophy} ({type} persistent damage).",
+        "Plain": "{actor} prepares their spirit oil without a trophy."
+      }
     }
   }
 }

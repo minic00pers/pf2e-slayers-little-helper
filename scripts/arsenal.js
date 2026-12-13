@@ -33,7 +33,7 @@ export const hasSpecializedArsenal = (actor) => toolSpecialized(actor, "bloodsee
 
 export const SUPPORTED_TOOLS = ["bloodseeking-blade", "chymists-vials", "consecrated-panoply", "warded-mail"];
 /** Secondary tools granted by class feats, with the name shown in the Arsenal. */
-export const SECONDARY_TOOLS = { "paired-bloodseeker": "Paired.ToolName", "spiked-surcoat": "Spikes.ToolName" };
+export const SECONDARY_TOOLS = { "paired-bloodseeker": "Paired.ToolName", "spiked-surcoat": "Spikes.ToolName", "apply-spirit-oil": "Oil.ToolName" };
 
 /** Slayer's Arsenal pick first, then the Expanded Arsenal pick, then tools from feats or elsewhere. */
 const TOOL_ORDER = ["slayers-arsenal", "expanded-arsenal"];
@@ -167,7 +167,7 @@ export async function reinforce(actor, { weaponId, trophyId, damageType, damageT
 
 export async function unlock(actor, reason) {
   const arsenal = getArsenal(actor);
-  const others = ["vials", "panoply", "warded", "spikes", "paired"].map((key) => [key, actor.getFlag(MODULE_ID, key)]).filter(([, f]) => f?.locked);
+  const others = ["vials", "panoply", "warded", "spikes", "paired", "oil"].map((key) => [key, actor.getFlag(MODULE_ID, key)]).filter(([, f]) => f?.locked);
   if (!arsenal.locked && !others.length) return;
   if (arsenal.locked) await setArsenal(actor, { locked: false });
   for (const [key, flag] of others) await actor.setFlag(MODULE_ID, key, { ...flag, locked: false });

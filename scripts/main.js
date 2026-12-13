@@ -14,6 +14,7 @@ import { registerArmoredShelter } from "./armored-shelter.js";
 import { registerSpikes, reinforceSpikes } from "./spikes.js";
 import { registerPaired, reinforcePaired } from "./paired.js";
 import { registerHonedStrike } from "./honed-strike.js";
+import { registerSpiritOil, applySpiritOil } from "./spirit-oil.js";
 
 registerArsenalPanel();
 registerBloodseeking();
@@ -24,6 +25,7 @@ registerArmoredShelter();
 registerSpikes();
 registerPaired();
 registerHonedStrike();
+registerSpiritOil();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
@@ -72,6 +74,7 @@ Hooks.once("ready", () => {
     reinforceWarded,
     reinforceSpikes,
     reinforcePaired,
+    applySpiritOil,
   };
 });
 
