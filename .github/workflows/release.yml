@@ -1,10 +1,13 @@
 name: Release
 
-# Publishing a GitHub release tagged vX.Y.Z builds module.zip and module.json
-# and attaches them to it. Foundry installs from the manifest URL:
+# Pushing a tag vX.Y.Z (or publishing a release with that tag) builds
+# module.zip and module.json and attaches them to the release, creating it
+# if needed. Foundry installs from the manifest URL:
 # https://github.com/minic00pers/pf2e-slayers-little-helper/releases/latest/download/module.json
 
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
 
@@ -29,7 +32,7 @@ jobs:
 
       - name: Stamp version and download URL into module.json
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
           VERSION="${TAG#v}"
@@ -46,5 +49,8 @@ jobs:
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" module.zip module.json --clobber
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" --notes-file .github/release-notes.md
+          gh release upload "$TAG" module.zip module.json --clobber

@@ -49,4 +49,4 @@ https://github.com/minic00pers/pf2e-slayers-little-helper/releases/latest/downlo
 Requires the PF2e system, the PF2e Playtest Data module (pf2e-playtest-data) and libWrapper.
 
 ## Releasing
-Bump `version` in module.json, then publish a GitHub release tagged `vX.Y.Z`. The Release workflow builds the packs and attaches `module.zip` and `module.json` to it.
+Bump `version` in module.json, then push a tag `vX.Y.Z` (`git tag v0.3.0 && git push origin v0.3.0`). The Release workflow creates the GitHub release, builds the packs and attaches `module.zip` and `module.json`.
