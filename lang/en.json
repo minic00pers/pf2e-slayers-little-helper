@@ -347,6 +347,14 @@
       "TempDescription": "Managed by Slayer's Little Helper (Instant Enmity). This creature is your quarry for 1 minute or until combat ends; your regular quarry returns afterward. You can't Claim a Trophy from it.",
       "TempButton": "Make the target my temporary quarry",
       "TempChat": "{actor} focuses the hunt on {name}: temporary quarry for 1 minute. The previous quarry returns afterward."
+    },
+    "Level16": {
+      "Inferno": "Inferno Vial: 30-foot cone",
+      "NoStrike": "The Strike for this attack couldn't be found.",
+      "ViciousButton": "Vicious Spike: deal hit damage (all dice count as 1)",
+      "ViciousFlavor": "Vicious Spike: every damage die treated as a 1",
+      "UnerringTitle": "Unerring Edge:",
+      "UnerringNote": "Honed Strike ignores the target's hidden and concealed conditions (no flat check)."
     }
   }
 }

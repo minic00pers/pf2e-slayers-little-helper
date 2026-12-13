@@ -17,6 +17,7 @@ import { registerHonedStrike } from "./honed-strike.js";
 import { registerSpiritOil, applySpiritOil } from "./spirit-oil.js";
 import { shiftingCombination } from "./shifting-combination.js";
 import { registerCatalyzingFlask, reinforceFlask } from "./catalyzing-flask.js";
+import { registerLevel16 } from "./level16.js";
 import { registerQuarryLimit, markTemporaryQuarry, listQuarries } from "./quarry-limit.js";
 import { registerPhial, reinforcePhial, loadPhial, armBomb } from "./phial.js";
 import { registerLenses, reinforceLenses } from "./lenses.js";
@@ -37,6 +38,7 @@ registerShareInsight();
 registerLenses();
 registerPhial();
 registerQuarryLimit();
+registerLevel16();
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "claimAnyCreature", {
