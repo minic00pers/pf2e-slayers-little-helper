@@ -40,8 +40,13 @@ A Foundry VTT module that adds automations for the **Slayer** class from the Pat
 Compendium packs are built from JSON in `packs/_source/`: run `npm install` once, then `npm run pack` (or `npm run unpack` to export edits made in Foundry). Close the world before packing.
 
 ## Installation
-Manifest URL (once a release is published):
+In Foundry, go to Add-on Modules, click Install Module, and paste this manifest URL:
 
 ```
 https://github.com/minic00pers/pf2e-slayers-little-helper/releases/latest/download/module.json
 ```
+
+Requires the PF2e system, the PF2e Playtest Data module (pf2e-playtest-data) and libWrapper.
+
+## Releasing
+Bump `version` in module.json, then publish a GitHub release tagged `vX.Y.Z`. The Release workflow builds the packs and attaches `module.zip` and `module.json` to it.
