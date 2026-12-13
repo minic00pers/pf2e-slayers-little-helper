@@ -294,6 +294,19 @@
         "Quarry": "Quarry: {quarry}.",
         "VialsSense": "They can also detect {quarry} as a precise sense within 30 feet (not automated)."
       }
+    },
+    "Lenses": {
+      "ToolName": "Spectral Lenses",
+      "Traits": "Trophy traits",
+      "Help": "Apply or remove the lenses with the Spectral Lenses toggle on the character (see the unseen). With a trophy, while applied you get +1 status to Seek or Search for creatures with any of the trophy's traits (a modifier in the roll dialog), and attacks against those creatures note that the concealed and hidden flat check DCs are 3 and 9.",
+      "EffectName": "Spectral Lenses ({trophy})",
+      "EffectDescription": "Managed by Slayer's Little Helper. While your spectral lenses are applied: +1 status bonus to Perception checks to Seek or Search for creatures with any of these traits ({traits}), and the flat check to target them when they're concealed or hidden is DC 3 or DC 9.",
+      "SeekNote": "Spectral Lenses: +1 status against creatures with these traits: {traits}. Seek and Search don't target, so tick the Spectral Lenses modifier in the roll dialog when you're looking for one (it turns on by itself when you target such a creature).",
+      "FlatNote": "This creature has one of your trophy's traits: the flat check is DC 3 if it's concealed and DC 9 if it's hidden.",
+      "Chat": {
+        "Reinforced": "{actor} reinforces their spectral lenses with the {trophy} ({traits}).",
+        "Plain": "{actor} prepares their spectral lenses without a trophy."
+      }
     }
   }
 }

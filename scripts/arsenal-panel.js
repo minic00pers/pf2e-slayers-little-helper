@@ -19,6 +19,7 @@ import { PAIRED_TAG, SHARED, eligiblePaired, getPaired, pairedDamageType, paired
 import { OIL_TAG, getOil, oilTrophy, reinforceOil } from "./spirit-oil.js";
 import { FLASK_TAG, elixirChoices, flaskItem, flaskTrophy, getFlask, loadElixirs, reinforceFlask } from "./catalyzing-flask.js";
 import { benefitChoices, benefitLabel, getInsight, reinforceInsight } from "./share-insight.js";
+import { LENSES_TAG, getLenses, lensesTrophy, reinforceLenses, traitLabels } from "./lenses.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -302,6 +303,26 @@ function insightEditView(actor) {
   ].join("");
 }
 
+function lensesLockedView(actor) {
+  const trophy = lensesTrophy(actor);
+  return [
+    valueRow(localize("Arsenal.Trophy"), trophy?.name ?? localize("Arsenal.NoTrophy")),
+    valueRow(localize("Lenses.Traits"), trophy ? traitLabels(getTrophyData(trophy).traits ?? []) || "—" : "—"),
+  ].join("");
+}
+
+function lensesEditView(actor) {
+  const trophy = lensesTrophy(actor);
+  const trophies = attachableTrophies(actor, LENSES_TAG);
+  const traitsOf = (t) => traitLabels(getTrophyData(t).traits ?? []);
+  return [
+    controlRow(localize("Arsenal.Trophy"), `<select name="trophyId">${option("", localize("Arsenal.NoTrophy"), !trophy)}${trophies
+      .map((t) => option(t.id, `${t.name}${traitsOf(t) ? ` (${traitsOf(t)})` : ""}`, t.id === trophy?.id))
+      .join("")}</select>`),
+    `<p class="slh-arsenal__help">${esc(localize("Lenses.Help"))}</p>`,
+  ].join("");
+}
+
 function spikesLockedView(actor) {
   const spikes = getSpikes(actor);
   const trophy = spikesTrophy(actor);
@@ -369,6 +390,12 @@ const SIMPLE_TOOLS = {
     lockedView: insightLockedView,
     editView: insightEditView,
     reinforce: (actor, value) => reinforceInsight(actor, { benefit: value("benefit") }),
+  },
+  "spectral-lenses": {
+    locked: (actor) => getLenses(actor).locked,
+    lockedView: lensesLockedView,
+    editView: lensesEditView,
+    reinforce: (actor, value) => reinforceLenses(actor, { trophyId: value("trophyId") }),
   },
   "spiked-surcoat": {
     locked: (actor) => getSpikes(actor).locked,
