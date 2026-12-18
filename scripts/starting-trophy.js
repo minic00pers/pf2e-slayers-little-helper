@@ -15,15 +15,25 @@ async function resolveCreature(input) {
 }
 
 /**
- * GM-only: opens the starting-trophy dialog for a creature that never was on the canvas, for
+ * True if this user may add starting trophies to the Slayer: the GM always, the Slayer's owner
+ * unless the world setting blocks players.
+ */
+export function canAddStartingTrophy(slayer, user = game.user) {
+  if (user.isGM) return true;
+  if (game.settings.get(MODULE_ID, "preventPlayerStartingTrophies")) return false;
+  return !!slayer?.testUserPermission(user, "OWNER");
+}
+
+/**
+ * GM or owner: opens the starting-trophy dialog for a creature that never was on the canvas, for
  * trophies the Slayer starts with (one trait, one damage type, one tradition, no senses). It skips the encounter, target, death and quarry checks and doesn't mark the
  * creature as claimed.
  * @param {Actor} slayer
  * @param {Actor|string} [creature]  an actor or actor UUID; omitted, a picker asks for one
  */
 export async function addStartingTrophy(slayer, creature) {
-  if (!game.user.isGM) return ui.notifications.warn(localize("Starting.Error.NotGM"));
   if (!isSlayer(slayer)) return ui.notifications.warn(localize("Claim.Error.NotSlayer"));
+  if (!canAddStartingTrophy(slayer)) return ui.notifications.warn(localize("Starting.Error.NotAllowed"));
   if (!creature) return new StartingTrophyPicker(slayer).render({ force: true });
   const actor = await resolveCreature(creature);
   if (!actor || !CREATURE_TYPES.has(actor.type) || actor === slayer)

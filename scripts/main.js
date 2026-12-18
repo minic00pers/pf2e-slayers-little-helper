@@ -58,6 +58,17 @@ Hooks.once("init", () => {
     type: Boolean,
     default: false,
   });
+  game.settings.register(MODULE_ID, "preventPlayerStartingTrophies", {
+    name: "PF2E_SLH.Settings.PreventPlayerStartingTrophies.Name",
+    hint: "PF2E_SLH.Settings.PreventPlayerStartingTrophies.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: () => {
+      for (const actor of game.actors.filter(isSlayer)) if (actor.sheet?.rendered) actor.sheet.render();
+    },
+  });
   game.settings.register(MODULE_ID, "interceptClaimAction", {
     name: "PF2E_SLH.Settings.InterceptClaimAction.Name",
     hint: "PF2E_SLH.Settings.InterceptClaimAction.Hint",

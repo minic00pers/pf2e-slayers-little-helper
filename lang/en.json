@@ -13,6 +13,10 @@
       "TrophyAllSenses": {
         "Name": "Trophies capture all special senses (homebrew)",
         "Hint": "Claim Trophy offers every special sense the creature has, such as scent or echolocation. By the playtest rules, only vision senses count (for Chymist's Eye)."
+      },
+      "PreventPlayerStartingTrophies": {
+        "Name": "Prevent players from adding starting trophies",
+        "Hint": "When on, only the GM sees the Add starting trophy button in a Slayer's Arsenal. When off, the player who owns the Slayer can add their own starting trophies too."
       }
     },
     "TrophyCase": {
@@ -32,7 +36,6 @@
       "NoTraits": "No traits",
       "AddTrait": "Add trait…",
       "DamageTypes": "Damage Types",
-      "DamageHint": "dashed = suggested from the creature",
       "Traditions": "Traditions",
       "CaseFull": "Your trophy case already holds {count} of {max} unused trophies. You can discard one.",
       "KeepAll": "Keep all trophies",
@@ -368,7 +371,7 @@
       "Success": "Added {name} to {actor}'s trophy case.",
       "Chat": "{slayer} starts with the {trophy} (from {foe}).",
       "Error": {
-        "NotGM": "Only the GM can add starting trophies.",
+        "NotAllowed": "Only the GM can add starting trophies to this character.",
         "NotCreature": "Drop a creature actor, such as an NPC from a bestiary."
       },
       "Rule": "A starting trophy has one trait, one damage type and one tradition (no senses). Pick one in each group. Dashed choices come from the creature.",
