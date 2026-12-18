@@ -1,5 +1,6 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { claimTrophy, isSlayer, validateClaim } from "./claim-trophy.js";
+import { addStartingTrophy } from "./starting-trophy.js";
 import { deriveTrophyDefaults } from "./trophy-data.js";
 import { getTrophies, getUnusedTrophies } from "./trophies.js";
 import { registerArsenalPanel } from "./arsenal-panel.js";
@@ -74,6 +75,7 @@ Hooks.once("ready", () => {
   }
   game.modules.get(MODULE_ID).api = {
     claimTrophy,
+    addStartingTrophy,
     validateClaim,
     deriveTrophyDefaults,
     getTrophies,

@@ -46,7 +46,7 @@ export function trophyDescription(data) {
   const traditions = data.traditions.map((t) => label(CONFIG.PF2E.magicTraditions, t)).join(", ");
   const senses = (data.senses ?? []).map((s) => (s.range ? `${s.label} ${s.range} ft` : s.label)).join(", ");
   return [
-    `<p>${localize("Trophy.ClaimedFrom", { name: data.sourceName })}</p>`,
+    `<p>${localize(data.starting ? "Trophy.StartingFrom" : "Trophy.ClaimedFrom", { name: data.sourceName })}</p>`,
     "<ul>",
     `<li><strong>${localize("Claim.Traits")}:</strong> ${traits || "—"}</li>`,
     `<li><strong>${localize("Claim.DamageTypes")}:</strong> ${damage || "—"}</li>`,
@@ -58,21 +58,26 @@ export function trophyDescription(data) {
 
 /**
  * Creates the trophy item in the Slayer's trophy case and records the foe as claimed.
+ * Pass foeToken for a claim from a creature on the canvas, or source for a starting trophy
+ * (a creature actor from a compendium or the sidebar, with no token and no claim record).
  * @param {object} params
  * @param {Actor} params.slayer
- * @param {TokenDocument} params.foeToken
+ * @param {TokenDocument} [params.foeToken]
+ * @param {{actor: Actor, name: string}} [params.source]
  * @param {{traits: string[], damageTypes: string[], traditions: string[], senses: object[]}} params.choices
  * @param {string|null} params.discardId  trophy to delete, if the player chose to discard one
  */
-export async function createTrophy({ slayer, foeToken, choices, discardId = null }) {
-  const foe = foeToken.actor;
+export async function createTrophy({ slayer, foeToken = null, source = null, choices, discardId = null }) {
+  const foe = foeToken?.actor ?? source.actor;
+  const name = foeToken?.name ?? source.name ?? foe.name;
   const trophyCase = await ensureTrophyCase(slayer);
   const data = {
-    sourceName: foeToken.name,
+    sourceName: name,
     sourceActorUuid: foe.uuid,
-    sourceTokenUuid: foeToken.uuid,
+    sourceTokenUuid: foeToken?.uuid ?? null,
     sourceLevel: foe.level,
     claimedAt: game.time.worldTime,
+    starting: !foeToken,
     attachedTo: null,
     ...choices,
   };
@@ -81,7 +86,7 @@ export async function createTrophy({ slayer, foeToken, choices, discardId = null
   const [trophy] = await slayer.createEmbeddedDocuments("Item", [
     {
       type: "equipment",
-      name: localize("Trophy.Name", { name: foeToken.name }),
+      name: localize("Trophy.Name", { name }),
       img,
       system: {
         bulk: { value: 0 },
@@ -95,8 +100,10 @@ export async function createTrophy({ slayer, foeToken, choices, discardId = null
     },
   ]);
 
-  const claimed = slayer.getFlag(MODULE_ID, "claimedFoes") ?? [];
-  await slayer.setFlag(MODULE_ID, "claimedFoes", [...claimed, ...claimKeys(foeToken)]);
+  if (foeToken) {
+    const claimed = slayer.getFlag(MODULE_ID, "claimedFoes") ?? [];
+    await slayer.setFlag(MODULE_ID, "claimedFoes", [...claimed, ...claimKeys(foeToken)]);
+  }
 
   if (discardId) await slayer.deleteEmbeddedDocuments("Item", [discardId]);
   return trophy;

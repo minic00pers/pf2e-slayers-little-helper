@@ -21,7 +21,8 @@
     },
     "Trophy": {
       "Name": "{name} Trophy",
-      "ClaimedFrom": "A trophy claimed from {name}."
+      "ClaimedFrom": "A trophy claimed from {name}.",
+      "StartingFrom": "A starting trophy from {name}."
     },
     "Claim": {
       "Title": "Claim Trophy",
@@ -355,6 +356,21 @@
       "ViciousFlavor": "Vicious Spike: every damage die treated as a 1",
       "UnerringTitle": "Unerring Edge:",
       "UnerringNote": "Honed Strike ignores the target's hidden and concealed conditions (no flat check)."
+    },
+    "Starting": {
+      "Title": "Add Starting Trophy",
+      "AddButton": "Add starting trophy",
+      "Intro": "Add a trophy {name} already has, such as one from their backstory. Drag a creature here from a compendium, the Compendium Browser or the Actors sidebar.",
+      "Drop": "Drop a creature here",
+      "Browse": "Open the bestiary",
+      "Prompt": "Starting trophy from",
+      "Button": "Add trophy",
+      "Success": "Added {name} to {actor}'s trophy case.",
+      "Chat": "{slayer} starts with the {trophy} (from {foe}).",
+      "Error": {
+        "NotGM": "Only the GM can add starting trophies.",
+        "NotCreature": "Drop a creature actor, such as an NPC from a bestiary."
+      }
     }
   }
 }
