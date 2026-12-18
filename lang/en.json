@@ -370,7 +370,11 @@
       "Error": {
         "NotGM": "Only the GM can add starting trophies.",
         "NotCreature": "Drop a creature actor, such as an NPC from a bestiary."
-      }
+      },
+      "Rule": "A starting trophy has one trait, one damage type and one tradition (no senses). Pick one in each group. Dashed choices come from the creature.",
+      "PickOne": "pick 1",
+      "Picked": "picked",
+      "NeedAll": "Pick one trait, one damage type and one tradition."
     }
   }
 }

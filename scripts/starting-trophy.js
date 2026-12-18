@@ -1,6 +1,6 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { isSlayer } from "./claim-trophy.js";
-import { ClaimTrophyDialog } from "./claim-dialog.js";
+import { StartingTrophyDialog } from "./starting-dialog.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -15,8 +15,8 @@ async function resolveCreature(input) {
 }
 
 /**
- * GM-only: opens the trophy dialog for a creature that never was on the canvas, for trophies the
- * Slayer starts with. It skips the encounter, target, death and quarry checks and doesn't mark the
+ * GM-only: opens the starting-trophy dialog for a creature that never was on the canvas, for
+ * trophies the Slayer starts with (one trait, one damage type, one tradition, no senses). It skips the encounter, target, death and quarry checks and doesn't mark the
  * creature as claimed.
  * @param {Actor} slayer
  * @param {Actor|string} [creature]  an actor or actor UUID; omitted, a picker asks for one
@@ -28,7 +28,7 @@ export async function addStartingTrophy(slayer, creature) {
   const actor = await resolveCreature(creature);
   if (!actor || !CREATURE_TYPES.has(actor.type) || actor === slayer)
     return ui.notifications.warn(localize("Starting.Error.NotCreature"));
-  return new ClaimTrophyDialog({ slayer, creature: actor }).render({ force: true });
+  return new StartingTrophyDialog({ slayer, creature: actor }).render({ force: true });
 }
 
 /** A drop zone that takes a creature dragged from a compendium, the Compendium Browser or the Actors sidebar. */
@@ -95,6 +95,6 @@ class StartingTrophyPicker extends ApplicationV2 {
     if (!actor || !CREATURE_TYPES.has(actor.type) || actor === this.slayer)
       return ui.notifications.warn(localize("Starting.Error.NotCreature"));
     await this.close();
-    new ClaimTrophyDialog({ slayer: this.slayer, creature: actor }).render({ force: true });
+    new StartingTrophyDialog({ slayer: this.slayer, creature: actor }).render({ force: true });
   }
 }

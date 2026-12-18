@@ -2,7 +2,7 @@
   <header class="slh-claim__header">
     <img src="{{foe.img}}" alt="" class="slh-claim__portrait">
     <div>
-      <p class="slh-claim__prompt">{{prompt}} <strong>{{foe.name}}</strong></p>
+      <p class="slh-claim__prompt">{{localize "PF2E_SLH.Claim.Prompt"}} <strong>{{foe.name}}</strong></p>
       <input type="text" name="trophyName" value="{{trophyName}}" placeholder="{{localize 'PF2E_SLH.Claim.NamePlaceholder'}}">
     </div>
   </header>
@@ -64,7 +64,7 @@
 
   <footer class="slh-claim__footer">
     <button type="button" class="slh-primary" data-action="claim" {{#unless canClaim}}disabled{{/unless}}>
-      <i class="fa-solid fa-hand-holding"></i> {{button}}
+      <i class="fa-solid fa-hand-holding"></i> {{localize "PF2E_SLH.Claim.Button"}}
     </button>
     <button type="button" data-action="cancel"><i class="fa-solid fa-xmark"></i> {{localize "Cancel"}}</button>
   </footer>

@@ -7,20 +7,11 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const GROUPS = ["traits", "damageTypes", "traditions"];
 
 export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2) {
-  /**
-   * @param {object} params
-   * @param {Actor} params.slayer
-   * @param {TokenDocument} [params.foeToken]  the dead creature for a normal claim
-   * @param {Actor} [params.creature]  a creature actor for a GM-added starting trophy (no token)
-   */
-  constructor({ slayer, foeToken = null, creature = null }, options = {}) {
+  constructor({ slayer, foeToken }, options = {}) {
     super(options);
     this.slayer = slayer;
     this.foeToken = foeToken;
-    this.starting = !foeToken;
-    this.creature = foeToken?.actor ?? creature;
-    this.foeName = foeToken?.name ?? creature.name;
-    const defaults = deriveTrophyDefaults(this.creature);
+    const defaults = deriveTrophyDefaults(foeToken.actor);
     this.creatureTraits = defaults.traits;
     this.extraTraits = [];
     this.selected = {
@@ -33,7 +24,7 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
     const allSenses = game.settings.get(MODULE_ID, "trophyAllSenses");
     this.senseOptions = defaults.senses.filter((s) => allSenses || s.vision);
     this.selected.senses = new Set(this.senseOptions.map((s) => s.key));
-    this.trophyName = localize("Trophy.Name", { name: this.foeName });
+    this.trophyName = localize("Trophy.Name", { name: foeToken.name });
     this.discardId = "";
   }
 
@@ -53,10 +44,6 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
   static PARTS = {
     main: { template: `modules/${MODULE_ID}/templates/claim-dialog.hbs` },
   };
-
-  get title() {
-    return localize(this.starting ? "Starting.Title" : "Claim.Title");
-  }
 
   get canClaim() {
     return GROUPS.every((g) => this.selected[g].size > 0) && this.trophyName.trim().length > 0;
@@ -85,9 +72,7 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
     const caseFull = unused.length >= MAX_UNUSED_TROPHIES;
 
     return {
-      foe: { name: this.foeName, img: this.foeToken?.texture?.src ?? this.creature.img },
-      prompt: localize(this.starting ? "Starting.Prompt" : "Claim.Prompt"),
-      button: localize(this.starting ? "Starting.Button" : "Claim.Button"),
+      foe: { name: this.foeToken.name, img: this.foeToken.texture?.src ?? this.foeToken.actor.img },
       trophyName: this.trophyName,
       traits: traitValues.map((t) => chip("traits", t, CONFIG.PF2E.creatureTraits)),
       addableTraits,
@@ -155,23 +140,21 @@ export class ClaimTrophyDialog extends HandlebarsApplicationMixin(ApplicationV2)
     const trophy = await createTrophy({
       slayer: this.slayer,
       foeToken: this.foeToken,
-      source: { actor: this.creature, name: this.foeName },
       choices,
       discardId: this.discardId || null,
     });
     if (trophy.name !== this.trophyName.trim()) await trophy.update({ name: this.trophyName.trim() });
 
-    ui.notifications.info(localize(this.starting ? "Starting.Success" : "Claim.Success", { name: trophy.name, actor: this.slayer.name }));
+    ui.notifications.info(localize("Claim.Success", { name: trophy.name }));
     if (willBeUnused > MAX_UNUSED_TROPHIES)
       ui.notifications.warn(localize("Claim.CaseOverfull", { count: willBeUnused, max: MAX_UNUSED_TROPHIES }));
 
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.slayer }),
-      content: `<p>${localize(this.starting ? "Starting.Chat" : "Claim.Chat", { slayer: this.slayer.name, trophy: trophy.name, foe: this.foeName })}</p>`,
+      content: `<p>${localize("Claim.Chat", { slayer: this.slayer.name, trophy: trophy.name, foe: this.foeToken.name })}</p>`,
       flags: { [MODULE_ID]: { claimedTrophy: trophy.id } },
     });
-    // A starting trophy isn't a claim: it doesn't unlock the arsenal.
-    if (!this.starting) Hooks.callAll(`${MODULE_ID}.trophyClaimed`, { slayer: this.slayer, trophy, foeToken: this.foeToken });
+    Hooks.callAll(`${MODULE_ID}.trophyClaimed`, { slayer: this.slayer, trophy, foeToken: this.foeToken });
     this.close();
   }
 

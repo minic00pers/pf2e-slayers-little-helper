@@ -61,3 +61,7 @@ input.slh-add { width: 11em; }
 .slh-starting__drop { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 1.25rem; border: 2px dashed var(--color-border, #777); border-radius: 8px; opacity: .8; }
 .slh-starting__drop i { font-size: 2em; }
 .slh-starting__drop.hover { opacity: 1; border-color: var(--color-warm-2, #c9593f); background: rgba(201, 89, 63, 0.12); }
+.slh-starting__rule { margin: 0; padding: 0.35rem 0.65rem; border-left: 3px solid var(--color-border-highlight, #ff6400); background: rgba(255, 255, 255, 0.04); border-radius: 4px; font-size: .9em; }
+.slh-pick { margin-left: 0.4rem; padding: 0 0.45rem; border-radius: 999px; font-size: .8em; text-transform: none; letter-spacing: 0; color: #fff; background: var(--color-level-warning, #ee9b3a); }
+.slh-pick--done { background: var(--color-level-success, #5a8a3a); }
+.slh-claim__group--needed { outline: 1px dashed var(--color-level-warning, #ee9b3a); }
