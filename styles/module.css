@@ -53,3 +53,15 @@ input.slh-add { width: 11em; }
 .slh-spike__row button { flex: 1 1 0; height: 22px; padding: 0 4px; line-height: 20px; font-size: inherit; }
 .slh-spike__forms button { opacity: .6; }
 .slh-spike__forms button.active { opacity: 1; font-weight: bold; }
+
+/* GM "Add starting trophy" button and picker */
+.slh-arsenal > header .slh-arsenal__add { flex: 0 0 auto; width: auto; height: 20px; padding: 0 6px; font-size: .75em; line-height: 18px; color: inherit; background: rgba(0, 0, 0, .15); border: 1px solid rgba(255, 255, 255, .35); }
+.slh-starting { display: flex; flex-direction: column; gap: 0.6rem; }
+.slh-starting p { margin: 0; }
+.slh-starting__drop { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 1.25rem; border: 2px dashed var(--color-border, #777); border-radius: 8px; opacity: .8; }
+.slh-starting__drop i { font-size: 2em; }
+.slh-starting__drop.hover { opacity: 1; border-color: var(--color-warm-2, #c9593f); background: rgba(201, 89, 63, 0.12); }
+.slh-starting__rule { margin: 0; padding: 0.35rem 0.65rem; border-left: 3px solid var(--color-border-highlight, #ff6400); background: rgba(255, 255, 255, 0.04); border-radius: 4px; font-size: .9em; }
+.slh-pick { margin-left: 0.4rem; padding: 0 0.45rem; border-radius: 999px; font-size: .8em; text-transform: none; letter-spacing: 0; color: #fff; background: var(--color-level-warning, #ee9b3a); }
+.slh-pick--done { background: var(--color-level-success, #5a8a3a); }
+.slh-claim__group--needed { outline: 1px dashed var(--color-level-warning, #ee9b3a); }

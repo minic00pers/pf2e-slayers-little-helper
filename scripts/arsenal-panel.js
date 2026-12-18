@@ -21,6 +21,7 @@ import { FLASK_TAG, elixirChoices, flaskItem, flaskTrophy, getFlask, loadElixirs
 import { benefitChoices, benefitLabel, getInsight, reinforceInsight } from "./share-insight.js";
 import { LENSES_TAG, getLenses, lensesTrophy, reinforceLenses, traitLabels } from "./lenses.js";
 import { PHIAL_TAG, bleedDice, getPhial, phialTrophy, phialTypes, reinforcePhial } from "./phial.js";
+import { addStartingTrophy, canAddStartingTrophy } from "./starting-trophy.js";
 import { SPIKES_TAG, getSpikes, reinforceSpikes, spikeDamage, spikesTrophy } from "./spikes.js";
 
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -528,7 +529,11 @@ function renderArsenal(sheet, html) {
   const editable = actor.isOwner && sheet.isEditable;
   const panel = document.createElement("section");
   panel.className = "slh-arsenal";
-  panel.innerHTML = `<header><h3>${esc(localize("Arsenal.Title"))}</h3></header>`;
+  const addButton = canAddStartingTrophy(actor) && sheet.isEditable
+    ? `<button type="button" class="slh-arsenal__add" data-slh="starting-trophy" data-tooltip="${esc(localize("Starting.Title"))}"><i class="fa-solid fa-skull"></i> ${esc(localize("Starting.AddButton"))}</button>`
+    : "";
+  panel.innerHTML = `<header><h3>${esc(localize("Arsenal.Title"))}</h3>${addButton}</header>`;
+  panel.querySelector("[data-slh=starting-trophy]")?.addEventListener("click", () => addStartingTrophy(actor));
   if (!tools.length) panel.insertAdjacentHTML("beforeend", `<p class="slh-arsenal__help">${esc(localize("Arsenal.NoTool"))}</p>`);
   for (const tool of tools) panel.append(toolBlock(actor, tool, editable));
   inventory.prepend(panel);

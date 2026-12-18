@@ -1,5 +1,6 @@
 import { MODULE_ID, localize } from "./constants.js";
 import { claimTrophy, isSlayer, validateClaim } from "./claim-trophy.js";
+import { addStartingTrophy } from "./starting-trophy.js";
 import { deriveTrophyDefaults } from "./trophy-data.js";
 import { getTrophies, getUnusedTrophies } from "./trophies.js";
 import { registerArsenalPanel } from "./arsenal-panel.js";
@@ -57,6 +58,17 @@ Hooks.once("init", () => {
     type: Boolean,
     default: false,
   });
+  game.settings.register(MODULE_ID, "preventPlayerStartingTrophies", {
+    name: "PF2E_SLH.Settings.PreventPlayerStartingTrophies.Name",
+    hint: "PF2E_SLH.Settings.PreventPlayerStartingTrophies.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: () => {
+      for (const actor of game.actors.filter(isSlayer)) if (actor.sheet?.rendered) actor.sheet.render();
+    },
+  });
   game.settings.register(MODULE_ID, "interceptClaimAction", {
     name: "PF2E_SLH.Settings.InterceptClaimAction.Name",
     hint: "PF2E_SLH.Settings.InterceptClaimAction.Hint",
@@ -74,6 +86,7 @@ Hooks.once("ready", () => {
   }
   game.modules.get(MODULE_ID).api = {
     claimTrophy,
+    addStartingTrophy,
     validateClaim,
     deriveTrophyDefaults,
     getTrophies,
